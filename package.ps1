@@ -1,0 +1,58 @@
+<#
+.SYNOPSIS
+    Builds the mod and makes a zip that extracts straight into an SPT folder.
+.PARAMETER SptPath
+    Optional. An SPT folder to copy the mod into as well.
+.EXAMPLE
+    .\package.ps1
+.EXAMPLE
+    .\package.ps1 -SptPath "C:\Games\SPT"
+#>
+param([string]$SptPath)
+
+$ErrorActionPreference = 'Stop'
+$root = $PSScriptRoot
+
+# Check the target first, so a wrong path fails before anything is built.
+if ($SptPath -and -not (Test-Path -LiteralPath (Join-Path $SptPath 'BepInEx'))) {
+    throw "No BepInEx folder in '$SptPath'. Point -SptPath at the folder SPT is installed in."
+}
+
+$project = Join-Path $root 'src\SuperCraft.Plugin\SuperCraft.Plugin.csproj'
+dotnet build $project -c Release --nologo
+if ($LASTEXITCODE -ne 0) { throw 'The build failed.' }
+
+$version = ([xml](Get-Content -LiteralPath $project -Raw)).Project.PropertyGroup.Version
+$output = Join-Path $root 'src\SuperCraft.Plugin\bin\Release\netstandard2.1'
+$dist = Join-Path $root 'dist'
+$stage = Join-Path $dist 'stage'
+$plugin = Join-Path $stage 'BepInEx\plugins\SuperCraft'
+
+if (Test-Path -LiteralPath $stage) { Remove-Item -LiteralPath $stage -Recurse -Force }
+New-Item -ItemType Directory -Force -Path $plugin | Out-Null
+foreach ($dll in 'SuperCraft.dll', 'SuperCraft.Core.dll') {
+    Copy-Item -LiteralPath (Join-Path $output $dll) -Destination $plugin
+}
+
+$zip = Join-Path $dist "SuperCraft-$version.zip"
+if (Test-Path -LiteralPath $zip) { Remove-Item -LiteralPath $zip -Force }
+# Written entry by entry: Compress-Archive on Windows PowerShell puts backslashes in zip paths,
+# which some extract tools do not treat as folders.
+Add-Type -AssemblyName System.IO.Compression
+Add-Type -AssemblyName System.IO.Compression.FileSystem
+$archive = [IO.Compression.ZipFile]::Open($zip, [IO.Compression.ZipArchiveMode]::Create)
+try {
+    foreach ($file in Get-ChildItem -LiteralPath $plugin -File) {
+        $entry = "BepInEx/plugins/SuperCraft/$($file.Name)"
+        [IO.Compression.ZipFileExtensions]::CreateEntryFromFile($archive, $file.FullName, $entry) | Out-Null
+    }
+}
+finally { $archive.Dispose() }
+Write-Host "Created $zip"
+
+if ($SptPath) {
+    $target = Join-Path $SptPath 'BepInEx\plugins\SuperCraft'
+    New-Item -ItemType Directory -Force -Path $target | Out-Null
+    Copy-Item -Path (Join-Path $plugin '*') -Destination $target -Force
+    Write-Host "Installed to $target"
+}

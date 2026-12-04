@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <!-- Same framework as an SPT 4.1 client mod. No game or BepInEx references belong in this project. -->
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <RootNamespace>SuperCraft.Core</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- The game ships Newtonsoft.Json, so the mod will not need to bring its own copy. -->
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+  </ItemGroup>
+</Project>

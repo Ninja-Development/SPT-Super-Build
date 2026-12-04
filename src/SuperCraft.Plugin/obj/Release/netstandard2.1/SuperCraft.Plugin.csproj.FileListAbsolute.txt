@@ -1,0 +1,13 @@
+C:\Users\Murdo Meiring\Documents\SPT-Super-Craft\src\SuperCraft.Plugin\bin\Release\netstandard2.1\SuperCraft.deps.json
+C:\Users\Murdo Meiring\Documents\SPT-Super-Craft\src\SuperCraft.Plugin\bin\Release\netstandard2.1\SuperCraft.dll
+C:\Users\Murdo Meiring\Documents\SPT-Super-Craft\src\SuperCraft.Plugin\bin\Release\netstandard2.1\SuperCraft.pdb
+C:\Users\Murdo Meiring\Documents\SPT-Super-Craft\src\SuperCraft.Plugin\bin\Release\netstandard2.1\SuperCraft.Core.dll
+C:\Users\Murdo Meiring\Documents\SPT-Super-Craft\src\SuperCraft.Plugin\bin\Release\netstandard2.1\SuperCraft.Core.pdb
+C:\Users\Murdo Meiring\Documents\SPT-Super-Craft\src\SuperCraft.Plugin\obj\Release\netstandard2.1\SuperCraft.Plugin.csproj.AssemblyReference.cache
+C:\Users\Murdo Meiring\Documents\SPT-Super-Craft\src\SuperCraft.Plugin\obj\Release\netstandard2.1\SuperCraft.Plugin.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\Murdo Meiring\Documents\SPT-Super-Craft\src\SuperCraft.Plugin\obj\Release\netstandard2.1\SuperCraft.Plugin.AssemblyInfoInputs.cache
+C:\Users\Murdo Meiring\Documents\SPT-Super-Craft\src\SuperCraft.Plugin\obj\Release\netstandard2.1\SuperCraft.Plugin.AssemblyInfo.cs
+C:\Users\Murdo Meiring\Documents\SPT-Super-Craft\src\SuperCraft.Plugin\obj\Release\netstandard2.1\SuperCraft.Plugin.csproj.CoreCompileInputs.cache
+C:\Users\Murdo Meiring\Documents\SPT-Super-Craft\src\SuperCraft.Plugin\obj\Release\netstandard2.1\SuperCra.F19B2035.Up2Date
+C:\Users\Murdo Meiring\Documents\SPT-Super-Craft\src\SuperCraft.Plugin\obj\Release\netstandard2.1\SuperCraft.dll
+C:\Users\Murdo Meiring\Documents\SPT-Super-Craft\src\SuperCraft.Plugin\obj\Release\netstandard2.1\SuperCraft.pdb

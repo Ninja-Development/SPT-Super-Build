@@ -1,0 +1,10 @@
+{
+  "version": 2,
+  "dgSpecHash": "b8upHgL47uM=",
+  "success": true,
+  "projectFilePath": "C:\\Users\\Murdo Meiring\\Documents\\SPT-Super-Craft\\src\\SuperCraft.Core\\SuperCraft.Core.csproj",
+  "expectedPackageFiles": [
+    "C:\\Users\\Murdo Meiring\\.nuget\\packages\\newtonsoft.json\\13.0.3\\newtonsoft.json.13.0.3.nupkg.sha512"
+  ],
+  "logs": []
+}

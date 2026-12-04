@@ -1,0 +1,8 @@
+bin/
+obj/
+*.dll
+# Game and SPT data files are not ours to publish
+items.json
+handbook.json
+saved-builds.json
+dist/

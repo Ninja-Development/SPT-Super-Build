@@ -55,17 +55,22 @@ namespace SuperCraft.Core
             public double Bound;      // best score this slot and all slots after it could add, no optic bonus left
             public double OpticBound; // the same while the one optic bonus is still to be had
             public long MinCost;      // least money this slot and all slots after it must cost
+            public bool CanLaser;     // this slot or a later one can hold a wanted laser
+            public bool CanLight;     // this slot or a later one can hold a wanted flashlight
         }
 
         /// <summary>What a part (with its children) or a slot can add at most.</summary>
         private readonly struct Estimate
         {
-            public Estimate(double score, double opticScore, double freeScore, long minCost)
+            public Estimate(double score, double opticScore, double freeScore, long minCost,
+                bool canLaser = false, bool canLight = false)
             {
                 OpticScore = opticScore;
                 Score = score;
                 FreeScore = freeScore;
                 MinCost = minCost;
+                CanLaser = canLaser;
+                CanLight = canLight;
             }
 
             /// <summary>Upper limit once the build already has an optic, ignoring conflicts, stock and money.</summary>
@@ -80,6 +85,13 @@ namespace SuperCraft.Core
             public readonly double FreeScore;
 
             public readonly long MinCost;
+
+            /// <summary>
+            /// A wanted laser or flashlight can be fitted here or below. The scores above leave those bonuses
+            /// out; the search adds each at most once, only where one of these says it can still be had.
+            /// </summary>
+            public readonly bool CanLaser;
+            public readonly bool CanLight;
         }
 
         /// <summary>The parts for one slot, ordered best first for each of the two situations.</summary>
@@ -91,7 +103,12 @@ namespace SuperCraft.Core
                     .ThenByDescending(c => c.Estimate.FreeScore).ToArray();
                 WithOptic = items.OrderByDescending(c => c.Estimate.Score)
                     .ThenByDescending(c => c.Estimate.FreeScore).ToArray();
+                AnyCanLaser = items.Any(c => c.Estimate.CanLaser);
+                AnyCanLight = items.Any(c => c.Estimate.CanLight);
             }
+
+            public readonly bool AnyCanLaser;
+            public readonly bool AnyCanLight;
 
             public readonly (Part Part, Estimate Estimate)[] WithoutOptic;
             public readonly (Part Part, Estimate Estimate)[] WithOptic;
@@ -109,6 +126,9 @@ namespace SuperCraft.Core
             private const double SavedPartBonus = 100_000;
             // For fitting an optic that suits the chosen range. Counted once per build.
             private const double OpticBonus = 10_000;
+            // For a red laser and for a flashlight, when wanted. Each counted once per build.
+            private const double LaserBonus = 5_000;
+            private const double LightBonus = 5_000;
             // For putting something else where the saved part is unavailable.
             private const double SubstituteBonus = 1_000;
 
@@ -134,6 +154,8 @@ namespace SuperCraft.Core
             private long _cost;
             private double _bonus;
             private int _optics;
+            private int _lasers;
+            private int _lights;
             private int _steps;
             private bool _limitHit;
 
@@ -188,7 +210,9 @@ namespace SuperCraft.Core
                     build.Sum(s => s.Part.RecoilPercent),
                     build.Sum(s => s.Offer.PriceRoubles),
                     build.Sum(s => Value(s.SlotPath, s.Part)) +
-                    (build.Any(s => CountsAsOptic(s.SlotPath, s.Part)) ? OpticBonus : 0));
+                    (build.Any(s => CountsAsOptic(s.SlotPath, s.Part)) ? OpticBonus : 0) +
+                    (build.Any(s => IsWantedLaser(s.Part)) ? LaserBonus : 0) +
+                    (build.Any(s => IsWantedLight(s.Part)) ? LightBonus : 0));
             }
 
             private double Score(double ergo, double recoil, long cost, double bonus)
@@ -229,6 +253,8 @@ namespace SuperCraft.Core
                     Substitutions = FindSubstitutions(_best),
                     Optic = _best.FirstOrDefault(s => CountsAsOptic(s.SlotPath, s.Part)),
                     OpticMissing = _options.Range != null && !_best.Any(s => CountsAsOptic(s.SlotPath, s.Part)),
+                    LaserMissing = _options.WantRedLaser && !_best.Any(s => IsWantedLaser(s.Part)),
+                    LightMissing = _options.WantLight && !_best.Any(s => IsWantedLight(s.Part)),
                     ProvenBest = !_limitHit
                 };
             }
@@ -267,7 +293,36 @@ namespace SuperCraft.Core
             private bool Allowed(string path, Part part) =>
                 _options.Range == null || part.Sight == SightKind.None || CountsAsOptic(path, part);
 
-            /// <summary>What a part adds besides recoil, ergonomics, price and the optic bonus.</summary>
+            private bool IsWantedLaser(Part part) => _options.WantRedLaser && part.HasRedLaser;
+            private bool IsWantedLight(Part part) => _options.WantLight && part.HasLight;
+
+            /// <summary>
+            /// Candidates in the order to try them. While the build still lacks a wanted laser or flashlight, parts
+            /// that can bring one go first, those that bring both ahead of the rest. A good build is found sooner,
+            /// so more is pruned and a search that hits its limit stops on a better answer.
+            /// </summary>
+            private IEnumerable<(Part Part, Estimate Estimate)> Ordered((Part Part, Estimate Estimate)[] sorted, CandidateList list)
+            {
+                if (MissingBonus(list.AnyCanLaser, list.AnyCanLight) == 0) return sorted;
+                return sorted
+                    .Select((c, i) => (c, i, extra: MissingBonus(c.Estimate.CanLaser, c.Estimate.CanLight)))
+                    .OrderByDescending(x => x.extra)
+                    .ThenBy(x => x.i)
+                    .Select(x => x.c)
+                    .ToList();
+            }
+
+            /// <summary>The laser and light bonuses still missing from the build that could yet be had.</summary>
+            private double MissingBonus(bool canLaser, bool canLight) =>
+                (canLaser && _options.WantRedLaser && _lasers == 0 ? LaserBonus : 0) +
+                (canLight && _options.WantLight && _lights == 0 ? LightBonus : 0);
+
+            /// <summary>The laser and light bonuses this part would earn, given what the build already has.</summary>
+            private double FeatureBonus(Part part, bool hasLaser, bool hasLight) =>
+                (IsWantedLaser(part) && !hasLaser ? LaserBonus : 0) +
+                (IsWantedLight(part) && !hasLight ? LightBonus : 0);
+
+            /// <summary>What a part adds besides recoil, ergonomics, price and the optic, laser and light bonuses.</summary>
             private double Value(string path, Part part)
             {
                 double value = _options.VelocityWeight * part.VelocityPercent +
@@ -300,7 +355,8 @@ namespace SuperCraft.Core
 
                 double current = _bonus + _options.RecoilWeight * -_recoil + _options.ErgonomicsWeight * _ergo -
                                  CostTieBreak * _cost;
-                double limit = (_optics > 0 ? open?.Bound : open?.OpticBound) ?? 0;
+                double limit = ((_optics > 0 ? open?.Bound : open?.OpticBound) ?? 0) +
+                               MissingBonus(open?.CanLaser == true, open?.CanLight == true);
                 if (current + limit <= _bestScore + Epsilon) return;
                 if (_cost > _money - (open?.MinCost ?? 0)) return;
 
@@ -316,32 +372,41 @@ namespace SuperCraft.Core
                 bool hasOptic = _optics > 0;
                 var list = Candidates(open.Slot, open.Path, open.Depth);
 
-                foreach (var candidate in hasOptic ? list.WithOptic : list.WithoutOptic)
+                foreach (var candidate in Ordered(hasOptic ? list.WithOptic : list.WithoutOptic, list))
                 {
                     var part = candidate.Part;
                     double best = candidate.Estimate.Limit(hasOptic);
                     if (double.IsNegativeInfinity(best)) continue;
+                    double extra = MissingBonus(candidate.Estimate.CanLaser, candidate.Estimate.CanLight);
                     // A part that cannot add anything is never better than leaving the slot empty.
-                    if (!mustFill && best <= 0 && !HasPinBelow(open.Path)) continue;
+                    if (!mustFill && best + extra <= 0 && !HasPinBelow(open.Path)) continue;
                     if (Count(_blocked, part.Id) > 0 || part.ConflictingIds.Any(id => Count(_used, id) > 0)) continue;
 
                     var offer = NextOffer(part.Id, open.Path);
                     if (offer == null || offer.PriceRoubles > _money - _cost) continue;
 
                     bool optic = CountsAsOptic(open.Path, part);
-                    double value = Value(open.Path, part) + (optic && !hasOptic ? OpticBonus : 0);
+                    bool laser = IsWantedLaser(part), light = IsWantedLight(part);
+                    double value = Value(open.Path, part) + (optic && !hasOptic ? OpticBonus : 0) +
+                                   FeatureBonus(part, _lasers > 0, _lights > 0);
                     Apply(part, offer, +1);
                     _bonus += value;
                     if (optic) _optics++;
+                    if (laser) _lasers++;
+                    if (light) _lights++;
                     _chosen.Add(new BuildStep(open.Path, part, offer));
                     Explore(Push(part, open.Path, open.Depth + 1, open.Next));
                     _chosen.RemoveAt(_chosen.Count - 1);
+                    if (light) _lights--;
+                    if (laser) _lasers--;
                     if (optic) _optics--;
                     _bonus -= value;
                     Apply(part, offer, -1);
 
-                    // Nothing after this candidate can score higher, and this one limits no other slot.
-                    if (!_constrained && candidate.Estimate.FreeScore >= best - Epsilon && !HasPinBelow(open.Path)) return;
+                    // Nothing after this candidate can score higher, and this one limits no other slot. Not so
+                    // while a later candidate could still bring a missing laser or flashlight.
+                    if (!_constrained && candidate.Estimate.FreeScore >= best - Epsilon && !HasPinBelow(open.Path) &&
+                        MissingBonus(list.AnyCanLaser, list.AnyCanLight) == 0) return;
                 }
 
                 if (!mustFill) Explore(open.Next);
@@ -382,6 +447,8 @@ namespace SuperCraft.Core
                 node.Bound = node.Own.Score + rest;
                 node.OpticBound = Math.Max(node.Own.OpticScore + rest, node.Own.Score + opticRest);
                 node.MinCost = node.Own.MinCost + (node.Next?.MinCost ?? 0);
+                node.CanLaser = node.Own.CanLaser || node.Next?.CanLaser == true;
+                node.CanLight = node.Own.CanLight || node.Next?.CanLight == true;
                 return node;
             }
 
@@ -433,8 +500,9 @@ namespace SuperCraft.Core
                     minCost = Math.Min(minCost, c.Estimate.MinCost);
                 }
 
-                if (!mustFill) return new Estimate(Math.Max(0, best), Math.Max(0, optic), Math.Max(0, free), 0);
-                return new Estimate(best, optic, free, candidates.Count > 0 ? minCost : 0);
+                bool laser = candidates.AnyCanLaser, light = candidates.AnyCanLight;
+                if (!mustFill) return new Estimate(Math.Max(0, best), Math.Max(0, optic), Math.Max(0, free), 0, laser, light);
+                return new Estimate(best, optic, free, candidates.Count > 0 ? minCost : 0, laser, light);
             }
 
             /// <summary>Parts that could go in a slot, best possible score first.</summary>
@@ -480,10 +548,13 @@ namespace SuperCraft.Core
                              _options.ErgonomicsWeight * part.Ergonomics - CostTieBreak * price;
                 bool isOptic = CountsAsOptic(path, part);
                 bool unlimited = isPinned || _offers[part.Id][0].Quantity == Offer.Unlimited;
-                double free = unlimited && !isOptic && !_clashing.Contains(part.Id) ? own : Impossible;
+                // A part whose bonus may already be taken is never "free": its real value depends on the rest.
+                bool featured = IsWantedLaser(part) || IsWantedLight(part);
+                double free = unlimited && !isOptic && !featured && !_clashing.Contains(part.Id) ? own : Impossible;
                 long minCost = price;
                 // What the children add, without and with the optic bonus still to be had.
                 double below = 0, belowOptic = 0;
+                bool canLaser = IsWantedLaser(part), canLight = IsWantedLight(part);
 
                 foreach (var slot in part.Slots)
                 {
@@ -497,6 +568,8 @@ namespace SuperCraft.Core
                     var child = SlotBound(slot, childPath, depth + 1);
                     belowOptic = Math.Max(belowOptic + child.Score, below + child.OpticScore);
                     below += child.Score;
+                    canLaser |= child.CanLaser;
+                    canLight |= child.CanLight;
                     free += child.FreeScore;
                     minCost += child.MinCost;
                 }
@@ -509,7 +582,7 @@ namespace SuperCraft.Core
                     if (!IsKept(path, part.Id)) score = Impossible;
                 }
 
-                var estimate = new Estimate(score, opticScore, free, minCost);
+                var estimate = new Estimate(score, opticScore, free, minCost, canLaser, canLight);
                 _partMemo[key] = estimate;
                 return estimate;
             }

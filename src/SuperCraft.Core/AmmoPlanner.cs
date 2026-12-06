@@ -43,6 +43,9 @@ namespace SuperCraft.Core
         /// <summary>Magazines to buy for besides the loaded one.</summary>
         public int SpareMagazines { get; set; } = 2;
 
+        /// <summary>Exact number of rounds wanted. When set, overrides the magazine-based amount.</summary>
+        public int? Rounds { get; set; }
+
         /// <summary>Roubles the player has. The plan never costs more than this.</summary>
         public long Money { get; set; } = long.MaxValue;
     }
@@ -96,10 +99,12 @@ namespace SuperCraft.Core
             options ??= new AmmoOptions();
             if (options.SpareMagazines < 0)
                 throw new ArgumentOutOfRangeException(nameof(options), "Spare magazines cannot be negative.");
-            if (magazineCapacity <= 0)
+            if (options.Rounds.HasValue && options.Rounds.Value <= 0)
+                throw new ArgumentOutOfRangeException(nameof(options), "Rounds must be positive.");
+            if (magazineCapacity <= 0 && !options.Rounds.HasValue)
                 return new AmmoPlan { FailureReason = "The weapon has no magazine." };
 
-            int wanted = checked(magazineCapacity * (1 + options.SpareMagazines));
+            int wanted = options.Rounds ?? checked(magazineCapacity * (1 + options.SpareMagazines));
             var offersById = offers.Where(o => o.Quantity > 0).ToLookup(o => o.PartId);
 
             var plans = compatible

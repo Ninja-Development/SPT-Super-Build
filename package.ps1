@@ -19,7 +19,9 @@ if ($SptPath -and -not (Test-Path -LiteralPath (Join-Path $SptPath 'BepInEx'))) 
 }
 
 $project = Join-Path $root 'src\SuperCraft.Plugin\SuperCraft.Plugin.csproj'
-dotnet build $project -c Release --nologo
+# The plugin compiles against the game's own DLLs, so the build needs an SPT install (default: E:\SPT).
+if ($SptPath) { dotnet build $project -c Release --nologo "-p:SptPath=$SptPath" }
+else { dotnet build $project -c Release --nologo }
 if ($LASTEXITCODE -ne 0) { throw 'The build failed.' }
 
 $version = ([xml](Get-Content -LiteralPath $project -Raw)).Project.PropertyGroup.Version

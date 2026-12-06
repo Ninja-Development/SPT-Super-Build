@@ -77,6 +77,7 @@ foreach (var entry in items.RootElement.EnumerateObject())
         }
     }
 
+    TacticalDevices.Classify(part);
     catalog[entry.Name] = part;
 }
 
@@ -120,6 +121,8 @@ Console.WriteLine($"{weapon.Name}, {range} range");
 Console.WriteLine(result.Optic is { } optic
     ? $"Optic      {optic.Part.Name} ({optic.Part.MinZoom:0.##}x to {optic.Part.MaxZoom:0.##}x)"
     : "Optic      none that suits this range could be fitted");
+Console.WriteLine("Laser      " + (result.Steps.FirstOrDefault(s => s.Part.HasRedLaser)?.Part.Name ?? "no red laser could be fitted"));
+Console.WriteLine("Light      " + (result.Steps.FirstOrDefault(s => s.Part.HasLight)?.Part.Name ?? "no flashlight could be fitted"));
 if (result.SavedBuild != null)
     Console.WriteLine($"Following saved build '{result.SavedBuild.Name}' ({result.SavedBuild.Id})");
 foreach (var missing in result.Substitutions)

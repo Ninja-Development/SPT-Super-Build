@@ -49,6 +49,12 @@ namespace SuperCraft.Core
         /// <summary>0 for anything that is not a magazine.</summary>
         public int MagazineCapacity { get; set; }
 
+        /// <summary>Has a visible red aiming laser. See <see cref="TacticalDevices"/>.</summary>
+        public bool HasRedLaser { get; set; }
+
+        /// <summary>Has a white-light flashlight (not only infrared). See <see cref="TacticalDevices"/>.</summary>
+        public bool HasLight { get; set; }
+
         public List<Slot> Slots { get; } = new List<Slot>();
         public HashSet<string> ConflictingIds { get; } = new HashSet<string>();
     }
@@ -121,6 +127,14 @@ namespace SuperCraft.Core
         /// <summary>Score gained per point of ergonomics.</summary>
         public double ErgonomicsWeight { get; set; } = 0.5;
 
+        /// <summary>
+        /// Fit a part with a red laser where one fits and can be had, even at a cost in stats. One is enough.
+        /// </summary>
+        public bool WantRedLaser { get; set; }
+
+        /// <summary>Fit a flashlight where one fits and can be had, even at a cost in stats. One is enough.</summary>
+        public bool WantLight { get; set; }
+
         /// <summary>Slots filled even though the game does not require them.</summary>
         public HashSet<string> AlwaysFill { get; } = new HashSet<string> { "mod_magazine" };
 
@@ -172,6 +186,12 @@ namespace SuperCraft.Core
 
         /// <summary>True when a range was chosen but no optic could be fitted.</summary>
         public bool OpticMissing { get; internal set; }
+
+        /// <summary>True when a red laser was wanted but none could be fitted.</summary>
+        public bool LaserMissing { get; internal set; }
+
+        /// <summary>True when a flashlight was wanted but none could be fitted.</summary>
+        public bool LightMissing { get; internal set; }
 
         /// <summary>The saved build that was followed, or null for a default best build.</summary>
         public SavedBuild? SavedBuild { get; internal set; }

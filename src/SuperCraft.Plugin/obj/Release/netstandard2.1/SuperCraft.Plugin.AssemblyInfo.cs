@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("SuperCraft")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Release")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("0.1.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("0.1.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("0.1.0+a35aab4af7d1d7fee2b5e36e2038c76faf77f9cf")]
 [assembly: System.Reflection.AssemblyProductAttribute("SuperCraft")]
 [assembly: System.Reflection.AssemblyTitleAttribute("SuperCraft")]
 [assembly: System.Reflection.AssemblyVersionAttribute("0.1.0.0")]

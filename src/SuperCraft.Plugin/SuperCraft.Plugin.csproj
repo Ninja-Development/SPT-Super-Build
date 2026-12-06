@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFramework>netstandard2.1</TargetFramework>
     <LangVersion>latest</LangVersion>
@@ -7,10 +7,31 @@
     <RootNamespace>SuperCraft.Plugin</RootNamespace>
     <!-- Keep in step with the version in Plugin.cs. package.ps1 names the zip after this. -->
     <Version>0.1.0</Version>
+    <!-- The game's own assemblies cannot be downloaded, so the plugin compiles against an SPT install.
+         Override with: dotnet build -p:SptPath="C:\Games\SPT" -->
+    <SptPath Condition="'$(SptPath)' == ''">E:\SPT</SptPath>
+    <Managed>$(SptPath)\EscapeFromTarkov_Data\Managed</Managed>
   </PropertyGroup>
+
+  <Target Name="CheckSptPath" BeforeTargets="ResolveAssemblyReferences">
+    <Error Condition="!Exists('$(Managed)\Assembly-CSharp.dll')"
+           Text="No SPT install found at '$(SptPath)'. Build with -p:SptPath=&quot;&lt;your SPT folder&gt;&quot;." />
+  </Target>
+
+  <!-- Private=false: these already ship with the game and must not be copied next to the plugin. -->
   <ItemGroup>
-    <PackageReference Include="BepInEx.Core" Version="5.4.21" />
-    <PackageReference Include="UnityEngine.Modules" Version="2022.3.43" IncludeAssets="compile" PrivateAssets="all" />
+    <Reference Include="Assembly-CSharp" HintPath="$(Managed)\Assembly-CSharp.dll" Private="false" />
+    <Reference Include="Sirenix.Serialization" HintPath="$(Managed)\Sirenix.Serialization.dll" Private="false" />
+    <Reference Include="Comfort" HintPath="$(Managed)\Comfort.dll" Private="false" />
+    <Reference Include="UnityEngine" HintPath="$(Managed)\UnityEngine.dll" Private="false" />
+    <Reference Include="UnityEngine.CoreModule" HintPath="$(Managed)\UnityEngine.CoreModule.dll" Private="false" />
+    <Reference Include="UnityEngine.UI" HintPath="$(Managed)\UnityEngine.UI.dll" Private="false" />
+    <Reference Include="UnityEngine.UIModule" HintPath="$(Managed)\UnityEngine.UIModule.dll" Private="false" />
+    <Reference Include="UnityEngine.InputLegacyModule" HintPath="$(Managed)\UnityEngine.InputLegacyModule.dll" Private="false" />
+    <Reference Include="Unity.TextMeshPro" HintPath="$(Managed)\Unity.TextMeshPro.dll" Private="false" />
+    <Reference Include="BepInEx" HintPath="$(SptPath)\BepInEx\core\BepInEx.dll" Private="false" />
+    <Reference Include="0Harmony" HintPath="$(SptPath)\BepInEx\core\0Harmony.dll" Private="false" />
+    <Reference Include="spt-reflection" HintPath="$(SptPath)\BepInEx\plugins\spt\spt-reflection.dll" Private="false" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\SuperCraft.Core\SuperCraft.Core.csproj" />

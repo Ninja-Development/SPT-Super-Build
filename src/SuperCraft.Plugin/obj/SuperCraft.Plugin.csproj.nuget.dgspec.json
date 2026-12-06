@@ -1,32 +1,27 @@
 {
   "format": 1,
   "restore": {
-    "C:\\Users\\Murdo Meiring\\Documents\\SPT-Super-Craft\\src\\SuperCraft.Plugin\\SuperCraft.Plugin.csproj": {}
+    "E:\\_code\\SPT-Super-Craft\\src\\SuperCraft.Plugin\\SuperCraft.Plugin.csproj": {}
   },
   "projects": {
-    "C:\\Users\\Murdo Meiring\\Documents\\SPT-Super-Craft\\src\\SuperCraft.Core\\SuperCraft.Core.csproj": {
+    "E:\\_code\\SPT-Super-Craft\\src\\SuperCraft.Core\\SuperCraft.Core.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Users\\Murdo Meiring\\Documents\\SPT-Super-Craft\\src\\SuperCraft.Core\\SuperCraft.Core.csproj",
+        "projectUniqueName": "E:\\_code\\SPT-Super-Craft\\src\\SuperCraft.Core\\SuperCraft.Core.csproj",
         "projectName": "SuperCraft.Core",
-        "projectPath": "C:\\Users\\Murdo Meiring\\Documents\\SPT-Super-Craft\\src\\SuperCraft.Core\\SuperCraft.Core.csproj",
-        "packagesPath": "C:\\Users\\Murdo Meiring\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\Murdo Meiring\\Documents\\SPT-Super-Craft\\src\\SuperCraft.Core\\obj\\",
+        "projectPath": "E:\\_code\\SPT-Super-Craft\\src\\SuperCraft.Core\\SuperCraft.Core.csproj",
+        "packagesPath": "C:\\Users\\Baasm\\.nuget\\packages\\",
+        "outputPath": "E:\\_code\\SPT-Super-Craft\\src\\SuperCraft.Core\\obj\\",
         "projectStyle": "PackageReference",
-        "fallbackFolders": [
-          "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
-        ],
         "configFilePaths": [
-          "C:\\Users\\Murdo Meiring\\Documents\\SPT-Super-Craft\\NuGet.Config",
-          "C:\\Users\\Murdo Meiring\\AppData\\Roaming\\NuGet\\NuGet.Config",
-          "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
+          "E:\\_code\\SPT-Super-Craft\\NuGet.Config",
+          "C:\\Users\\Baasm\\AppData\\Roaming\\NuGet\\NuGet.Config",
           "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
         ],
         "originalTargetFrameworks": [
           "netstandard2.1"
         ],
         "sources": {
-          "C:\\Program Files\\dotnet\\library-packs": {},
           "https://api.nuget.org/v3/index.json": {},
           "https://nuget.bepinex.dev/v3/index.json": {}
         },
@@ -45,8 +40,7 @@
           "enableAudit": "true",
           "auditLevel": "low",
           "auditMode": "direct"
-        },
-        "SdkAnalysisLevel": "9.0.300"
+        }
       },
       "frameworks": {
         "netstandard2.1": {
@@ -73,33 +67,28 @@
               "privateAssets": "all"
             }
           },
-          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\9.0.315\\RuntimeIdentifierGraph.json"
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\8.0.204\\RuntimeIdentifierGraph.json"
         }
       }
     },
-    "C:\\Users\\Murdo Meiring\\Documents\\SPT-Super-Craft\\src\\SuperCraft.Plugin\\SuperCraft.Plugin.csproj": {
+    "E:\\_code\\SPT-Super-Craft\\src\\SuperCraft.Plugin\\SuperCraft.Plugin.csproj": {
       "version": "0.1.0",
       "restore": {
-        "projectUniqueName": "C:\\Users\\Murdo Meiring\\Documents\\SPT-Super-Craft\\src\\SuperCraft.Plugin\\SuperCraft.Plugin.csproj",
+        "projectUniqueName": "E:\\_code\\SPT-Super-Craft\\src\\SuperCraft.Plugin\\SuperCraft.Plugin.csproj",
         "projectName": "SuperCraft",
-        "projectPath": "C:\\Users\\Murdo Meiring\\Documents\\SPT-Super-Craft\\src\\SuperCraft.Plugin\\SuperCraft.Plugin.csproj",
-        "packagesPath": "C:\\Users\\Murdo Meiring\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\Murdo Meiring\\Documents\\SPT-Super-Craft\\src\\SuperCraft.Plugin\\obj\\",
+        "projectPath": "E:\\_code\\SPT-Super-Craft\\src\\SuperCraft.Plugin\\SuperCraft.Plugin.csproj",
+        "packagesPath": "C:\\Users\\Baasm\\.nuget\\packages\\",
+        "outputPath": "E:\\_code\\SPT-Super-Craft\\src\\SuperCraft.Plugin\\obj\\",
         "projectStyle": "PackageReference",
-        "fallbackFolders": [
-          "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
-        ],
         "configFilePaths": [
-          "C:\\Users\\Murdo Meiring\\Documents\\SPT-Super-Craft\\NuGet.Config",
-          "C:\\Users\\Murdo Meiring\\AppData\\Roaming\\NuGet\\NuGet.Config",
-          "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
+          "E:\\_code\\SPT-Super-Craft\\NuGet.Config",
+          "C:\\Users\\Baasm\\AppData\\Roaming\\NuGet\\NuGet.Config",
           "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
         ],
         "originalTargetFrameworks": [
           "netstandard2.1"
         ],
         "sources": {
-          "C:\\Program Files\\dotnet\\library-packs": {},
           "https://api.nuget.org/v3/index.json": {},
           "https://nuget.bepinex.dev/v3/index.json": {}
         },
@@ -107,8 +96,8 @@
           "netstandard2.1": {
             "targetAlias": "netstandard2.1",
             "projectReferences": {
-              "C:\\Users\\Murdo Meiring\\Documents\\SPT-Super-Craft\\src\\SuperCraft.Core\\SuperCraft.Core.csproj": {
-                "projectPath": "C:\\Users\\Murdo Meiring\\Documents\\SPT-Super-Craft\\src\\SuperCraft.Core\\SuperCraft.Core.csproj"
+              "E:\\_code\\SPT-Super-Craft\\src\\SuperCraft.Core\\SuperCraft.Core.csproj": {
+                "projectPath": "E:\\_code\\SPT-Super-Craft\\src\\SuperCraft.Core\\SuperCraft.Core.csproj"
               }
             }
           }
@@ -122,24 +111,11 @@
           "enableAudit": "true",
           "auditLevel": "low",
           "auditMode": "direct"
-        },
-        "SdkAnalysisLevel": "9.0.300"
+        }
       },
       "frameworks": {
         "netstandard2.1": {
           "targetAlias": "netstandard2.1",
-          "dependencies": {
-            "BepInEx.Core": {
-              "target": "Package",
-              "version": "[5.4.21, )"
-            },
-            "UnityEngine.Modules": {
-              "include": "Compile",
-              "suppressParent": "All",
-              "target": "Package",
-              "version": "[2022.3.43, )"
-            }
-          },
           "imports": [
             "net461",
             "net462",
@@ -156,7 +132,7 @@
               "privateAssets": "all"
             }
           },
-          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\9.0.315\\RuntimeIdentifierGraph.json"
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\8.0.204\\RuntimeIdentifierGraph.json"
         }
       }
     }

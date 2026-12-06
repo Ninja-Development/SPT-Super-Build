@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("SuperCraft.Core")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+4095255e26aa31443a30caf0ebc45bd690a96a2b")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+a35aab4af7d1d7fee2b5e36e2038c76faf77f9cf")]
 [assembly: System.Reflection.AssemblyProductAttribute("SuperCraft.Core")]
 [assembly: System.Reflection.AssemblyTitleAttribute("SuperCraft.Core")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

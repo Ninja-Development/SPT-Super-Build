@@ -23,7 +23,8 @@ namespace SuperCraft.Core
         /// <summary>The options for a build made for this range.</summary>
         public static BuildOptions Options(BuildRange range)
         {
-            var options = new BuildOptions { Range = range };
+            // Every range build carries a red laser and a flashlight where they can be fitted.
+            var options = new BuildOptions { Range = range, WantRedLaser = true, WantLight = true };
             switch (range)
             {
                 case BuildRange.Close:

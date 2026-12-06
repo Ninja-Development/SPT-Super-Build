@@ -1,0 +1,118 @@
+using System;
+using System.Collections;
+using System.Reflection;
+using EFT.InventoryLogic;
+using EFT.UI;
+using HarmonyLib;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace SuperCraft.Plugin.UI
+{
+    /// <summary>
+    /// Adds Build Best and Save Build next to a modding screen's Back button. The buttons are copies of Back,
+    /// so they match the game's style. Screens are reused between visits, so this sits on the screen as a
+    /// component and creates the buttons only once.
+    /// </summary>
+    internal class ModdingButtons : MonoBehaviour
+    {
+        private const float Gap = 10f;
+        private const float FallbackWidth = 200f;
+
+        private Component _screen = null!;
+        private FieldInfo? _itemField;
+
+        public static void Attach(Component screen, DefaultUIButton? backButton, Item? item)
+        {
+            try
+            {
+                if (screen.GetComponent<ModdingButtons>() != null)
+                {
+                    return;
+                }
+                if (backButton == null)
+                {
+                    SuperCraftPlugin.Log.LogWarning($"{screen.GetType().Name} has no Back button to copy; buttons not added.");
+                    return;
+                }
+                var buttons = screen.gameObject.AddComponent<ModdingButtons>();
+                buttons._screen = screen;
+                // ItemObserveScreen.Item is protected; read it on each click so it is the weapon shown right now.
+                buttons._itemField = AccessTools.Field(screen.GetType(), "Item");
+                buttons.Create(backButton);
+            }
+            catch (Exception e)
+            {
+                SuperCraftPlugin.Log.LogError($"SuperCraft could not add buttons to {screen.GetType().Name}: {e}");
+            }
+        }
+
+        private Item? CurrentItem => _itemField?.GetValue(_screen) as Item;
+
+        private void Create(DefaultUIButton back)
+        {
+            var parent = back.transform.parent;
+            bool laidOut = parent.GetComponent<LayoutGroup>() != null;
+            var backRect = (RectTransform)back.transform;
+            SuperCraftPlugin.Log.LogInfo(
+                $"Adding buttons to {_screen.GetType().Name}: Back is under '{parent.name}' " +
+                $"(layout group: {laidOut}, position {backRect.anchoredPosition}, size {backRect.rect.size}).");
+
+            Make(back, "Build Best", 1, laidOut, () => StartCoroutine(NextFrame(() => Actions.ChooseRange(_screen, CurrentItem))));
+            Make(back, "Save Build", 2, laidOut, () => Actions.SaveBuild(CurrentItem));
+        }
+
+        /// <summary>
+        /// The pop-up menu closes on any mouse release. Opened in the same frame as the click, it would close
+        /// straight away, so wait one frame.
+        /// </summary>
+        private static IEnumerator NextFrame(Action action)
+        {
+            yield return null;
+            try
+            {
+                action();
+            }
+            catch (Exception e)
+            {
+                SuperCraftPlugin.Log.LogError($"SuperCraft: {e}");
+            }
+        }
+
+        private static void Make(DefaultUIButton back, string text, int index, bool laidOut, Action onClick)
+        {
+            var button = Instantiate(back, back.transform.parent);
+            button.name = "SuperCraft " + text;
+            button.transform.SetSiblingIndex(back.transform.GetSiblingIndex() + index);
+
+            // Without a layout group the copy would sit exactly on top of Back, so move it along, away from the
+            // screen edge Back is anchored to (on the modding screen that is the bottom right).
+            if (!laidOut)
+            {
+                var backRect = (RectTransform)back.transform;
+                float width = backRect.rect.width > 1f ? backRect.rect.width : FallbackWidth;
+                float anchorX = (backRect.anchorMin.x + backRect.anchorMax.x) / 2f;
+                float direction = anchorX > 0.5f ? -1f : 1f;
+                ((RectTransform)button.transform).anchoredPosition =
+                    backRect.anchoredPosition + new Vector2(direction * (width + Gap) * index, 0f);
+            }
+
+            button.SetRawText(text, back.HeaderSize);
+            button.SetIcon(null);
+            button.Interactable = true;
+            // OnClick is created fresh on each copy, so Back's "close screen" listener is not carried over.
+            button.OnClick.AddListener(() =>
+            {
+                try
+                {
+                    onClick();
+                }
+                catch (Exception e)
+                {
+                    SuperCraftPlugin.Log.LogError($"SuperCraft '{text}' failed: {e}");
+                }
+            });
+            button.gameObject.SetActive(true);
+        }
+    }
+}

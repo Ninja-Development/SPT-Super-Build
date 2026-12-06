@@ -30,6 +30,29 @@ public class AmmoPlannerTests
     }
 
     [Fact]
+    public void AnExactRoundCountOverridesTheMagazineAmount()
+    {
+        Add("ap", 50, 1000);
+
+        var plan = Plan(AmmoChoice.Best, new AmmoOptions { Rounds = 45 });
+
+        Assert.Equal(45, plan.RoundsWanted);
+        Assert.Equal(45, plan.Rounds);
+        Assert.Equal(45_000, plan.TotalCost);
+    }
+
+    [Fact]
+    public void AnExactRoundCountWorksWithoutAMagazine()
+    {
+        Add("ap", 50, 1000);
+
+        var plan = Plan(AmmoChoice.Best, new AmmoOptions { Rounds = 10 }, capacity: 0);
+
+        Assert.True(plan.Success);
+        Assert.Equal(10, plan.Rounds);
+    }
+
+    [Fact]
     public void BestIsHighestPenetrationThatIsActuallyOnSale()
     {
         Add("locked", 60);

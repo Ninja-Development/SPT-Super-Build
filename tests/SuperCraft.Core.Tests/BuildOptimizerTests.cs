@@ -22,6 +22,71 @@ public class BuildOptimizerTests
 
     private static string[] Ids(BuildResult r) => r.Steps.Select(s => s.Part.Id).ToArray();
 
+    private static BuildOptions WantLaserAndLight() => new() { WantRedLaser = true, WantLight = true };
+
+    [Fact]
+    public void FitsRedLaserAndLightEvenAtACostInStats()
+    {
+        Add("laser", ergo: -2).HasRedLaser = true;
+        Add("light", ergo: -2).HasLight = true;
+        _gun.Slots.Add(Optional("mod_tactical_000", "laser"));
+        _gun.Slots.Add(Optional("mod_tactical_001", "light"));
+
+        var r = Run(WantLaserAndLight());
+
+        Assert.Equal(new[] { "laser", "light" }, Ids(r).OrderBy(id => id));
+        Assert.False(r.LaserMissing);
+        Assert.False(r.LightMissing);
+    }
+
+    [Fact]
+    public void LeavesLaserAndLightOffWhenNotWanted()
+    {
+        Add("laser", ergo: -2).HasRedLaser = true;
+        Add("light", ergo: -2).HasLight = true;
+        _gun.Slots.Add(Optional("mod_tactical_000", "laser"));
+        _gun.Slots.Add(Optional("mod_tactical_001", "light"));
+
+        Assert.Empty(Ids(Run()));
+    }
+
+    [Fact]
+    public void OneComboDeviceCoversBothAndNoSecondDeviceIsAdded()
+    {
+        var combo = Add("combo", ergo: -1);
+        combo.HasRedLaser = combo.HasLight = true;
+        Add("light", ergo: -1).HasLight = true;
+        _gun.Slots.Add(Optional("mod_tactical_000", "combo", "light"));
+        _gun.Slots.Add(Optional("mod_tactical_001", "combo", "light"));
+
+        Assert.Equal(new[] { "combo" }, Ids(Run(WantLaserAndLight())));
+    }
+
+    [Fact]
+    public void AddsAMountWhenThatIsTheOnlyWayToFitTheLaser()
+    {
+        Add("mount", ergo: -1).Slots.Add(Optional("mod_tactical", "laser"));
+        Add("laser", ergo: -1).HasRedLaser = true;
+        _gun.Slots.Add(Optional("mod_mount", "mount"));
+
+        var r = Run(new BuildOptions { WantRedLaser = true });
+
+        Assert.Equal(new[] { "mount", "laser" }, Ids(r));
+    }
+
+    [Fact]
+    public void ReportsWhenNoLaserOrLightCanBeFitted()
+    {
+        Add("stock", recoil: -10);
+        _gun.Slots.Add(Optional("mod_stock", "stock"));
+
+        var r = Run(WantLaserAndLight());
+
+        Assert.True(r.Success);
+        Assert.True(r.LaserMissing);
+        Assert.True(r.LightMissing);
+    }
+
     [Fact]
     public void PicksBestScoreAndComputesStats()
     {

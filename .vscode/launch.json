@@ -10,9 +10,9 @@
             "request": "launch",
             "preLaunchTask": "build",
             // If you have changed target frameworks, make sure to update the program path.
-            "program": "${workspaceFolder}/tools/SuperCraft.Cli/bin/Debug/net9.0/SuperCraft.Cli.dll",
+            "program": "${workspaceFolder}/tools/SuperBuild.Cli/bin/Debug/net9.0/SuperBuild.Cli.dll",
             "args": [],
-            "cwd": "${workspaceFolder}/tools/SuperCraft.Cli",
+            "cwd": "${workspaceFolder}/tools/SuperBuild.Cli",
             // For more information about the 'console' field, see https://aka.ms/VSCode-CS-LaunchJson-Console
             "console": "internalConsole",
             "stopAtEntry": false

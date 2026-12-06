@@ -4,7 +4,7 @@ using System.Linq;
 using EFT.InventoryLogic;
 using EFT.Trading;
 
-namespace SuperCraft.Plugin.Game
+namespace SuperBuild.Plugin.Game
 {
     /// <summary>Roubles in the stash, and picking stacks to pay with.</summary>
     internal static class Money

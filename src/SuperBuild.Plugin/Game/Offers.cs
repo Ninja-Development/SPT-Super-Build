@@ -7,13 +7,13 @@ using EFT;
 using EFT.InventoryLogic;
 using EFT.Trading;
 using EFT.UI.Ragfair;
-using SuperCraft.Core;
-using CorePartWeapon = SuperCraft.Core.Weapon;
+using SuperBuild.Core;
+using CorePartWeapon = SuperBuild.Core.Weapon;
 using FleaOffer = EFT.UI.Ragfair.Offer;
 using Item = EFT.InventoryLogic.Item;
-using Offer = SuperCraft.Core.Offer;
+using Offer = SuperBuild.Core.Offer;
 
-namespace SuperCraft.Plugin.Game
+namespace SuperBuild.Plugin.Game
 {
     /// <summary>An offer the planners may pick to buy from, priced per unit, and how to pay for it.</summary>
     internal abstract class Purchase
@@ -127,7 +127,7 @@ namespace SuperCraft.Plugin.Game
                 }
                 catch (Exception e)
                 {
-                    SuperCraftPlugin.Log.LogWarning($"Could not load {trader.LocalizedName}'s offers: {e.Message}");
+                    SuperBuildPlugin.Log.LogWarning($"Could not load {trader.LocalizedName}'s offers: {e.Message}");
                     continue;
                 }
 
@@ -177,7 +177,7 @@ namespace SuperCraft.Plugin.Game
                         added++;
                     }
                 }
-                SuperCraftPlugin.Log.LogInfo($"{trader.LocalizedName}: {added} usable rouble offers.");
+                SuperBuildPlugin.Log.LogInfo($"{trader.LocalizedName}: {added} usable rouble offers.");
             }
         }
 
@@ -191,7 +191,7 @@ namespace SuperCraft.Plugin.Game
             var ragfair = session?.RagFair;
             if (session == null || ragfair == null || !ragfair.Available)
             {
-                SuperCraftPlugin.Log.LogInfo("Flea market not available (not unlocked yet?); using traders only.");
+                SuperBuildPlugin.Log.LogInfo("Flea market not available (not unlocked yet?); using traders only.");
                 return;
             }
 
@@ -209,7 +209,7 @@ namespace SuperCraft.Plugin.Game
                 updateOfferCount: false);
             if (result.Failed || result.Value?.offers == null)
             {
-                SuperCraftPlugin.Log.LogWarning($"Flea market search failed: {result.Error}");
+                SuperBuildPlugin.Log.LogWarning($"Flea market search failed: {result.Error}");
                 return;
             }
 
@@ -245,7 +245,7 @@ namespace SuperCraft.Plugin.Game
                     added++;
                 }
             }
-            SuperCraftPlugin.Log.LogInfo($"Flea market: {added} usable rouble offers for {build.Count} wanted items.");
+            SuperBuildPlugin.Log.LogInfo($"Flea market: {added} usable rouble offers for {build.Count} wanted items.");
         }
 
         private bool Add(string templateId, SourceKind source, string seller, long price, int quantity, Purchase purchase)

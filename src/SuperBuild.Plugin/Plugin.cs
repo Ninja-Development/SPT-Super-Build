@@ -2,19 +2,18 @@ using System;
 using System.IO;
 using BepInEx;
 using BepInEx.Logging;
-using SuperCraft.Core;
-using SuperCraft.Plugin.Patches;
+using SuperBuild.Core;
+using SuperBuild.Plugin.Patches;
 
-namespace SuperCraft.Plugin
+namespace SuperBuild.Plugin
 {
     /// <summary>
     /// Entry point loaded by the game. Adds Build Best and Save Build to the weapon modding screens, and
-    /// Buy Ammo to a weapon's right-click menu. The buttons are placeholders for now: they confirm they
-    /// were clicked, but do not buy or attach anything yet.
+    /// Buy Ammo to a weapon's right-click menu.
     /// </summary>
-    [BepInPlugin("com.supercraft.weaponbuilder", "SuperCraft", "0.1.0")]
+    [BepInPlugin("com.superbuild.weaponbuilder", "Super Build", "1.0.0")]
     [BepInDependency("com.SPT.core", BepInDependency.DependencyFlags.HardDependency)]
-    public class SuperCraftPlugin : BaseUnityPlugin
+    public class SuperBuildPlugin : BaseUnityPlugin
     {
         internal static ManualLogSource Log = null!;
         internal static SavedBuildStore? Store;
@@ -24,14 +23,14 @@ namespace SuperCraft.Plugin
             Log = Logger;
 
             // Kept outside the plugin folder, so reinstalling the mod does not remove the player's builds.
-            string file = Path.Combine(BepInEx.Paths.ConfigPath, "SuperCraft", "saved-builds.json");
+            string file = Path.Combine(BepInEx.Paths.ConfigPath, "SuperBuild", "saved-builds.json");
             try
             {
                 Store = new SavedBuildStore(file);
             }
             catch (Exception e)
             {
-                Logger.LogError($"SuperCraft could not read {file}: {e}");
+                Logger.LogError($"SuperBuild could not read {file}: {e}");
             }
 
             // Each patch is enabled on its own, so one that no longer matches the game does not stop the others.
@@ -41,7 +40,7 @@ namespace SuperCraft.Plugin
             Enable(new ShowContextMenuPatch());
             Enable(new BuyAmmoPositionPatch());
 
-            Logger.LogInfo($"SuperCraft loaded with {Store?.All.Count ?? 0} saved build(s).");
+            Logger.LogInfo($"SuperBuild loaded with {Store?.All.Count ?? 0} saved build(s).");
         }
 
         private void Enable(SPT.Reflection.Patching.ModulePatch patch)
@@ -52,7 +51,7 @@ namespace SuperCraft.Plugin
             }
             catch (Exception e)
             {
-                Logger.LogError($"SuperCraft could not enable {patch.GetType().Name}: {e}");
+                Logger.LogError($"SuperBuild could not enable {patch.GetType().Name}: {e}");
             }
         }
     }

@@ -7,7 +7,7 @@ using HarmonyLib;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace SuperCraft.Plugin.UI
+namespace SuperBuild.Plugin.UI
 {
     /// <summary>
     /// Adds Build Best and Save Build next to a modding screen's Back button. The buttons are copies of Back,
@@ -32,7 +32,7 @@ namespace SuperCraft.Plugin.UI
                 }
                 if (backButton == null)
                 {
-                    SuperCraftPlugin.Log.LogWarning($"{screen.GetType().Name} has no Back button to copy; buttons not added.");
+                    SuperBuildPlugin.Log.LogWarning($"{screen.GetType().Name} has no Back button to copy; buttons not added.");
                     return;
                 }
                 var buttons = screen.gameObject.AddComponent<ModdingButtons>();
@@ -43,7 +43,7 @@ namespace SuperCraft.Plugin.UI
             }
             catch (Exception e)
             {
-                SuperCraftPlugin.Log.LogError($"SuperCraft could not add buttons to {screen.GetType().Name}: {e}");
+                SuperBuildPlugin.Log.LogError($"SuperBuild could not add buttons to {screen.GetType().Name}: {e}");
             }
         }
 
@@ -54,7 +54,7 @@ namespace SuperCraft.Plugin.UI
             var parent = back.transform.parent;
             bool laidOut = parent.GetComponent<LayoutGroup>() != null;
             var backRect = (RectTransform)back.transform;
-            SuperCraftPlugin.Log.LogInfo(
+            SuperBuildPlugin.Log.LogInfo(
                 $"Adding buttons to {_screen.GetType().Name}: Back is under '{parent.name}' " +
                 $"(layout group: {laidOut}, position {backRect.anchoredPosition}, size {backRect.rect.size}).");
 
@@ -77,14 +77,14 @@ namespace SuperCraft.Plugin.UI
             }
             catch (Exception e)
             {
-                SuperCraftPlugin.Log.LogError($"SuperCraft: {e}");
+                SuperBuildPlugin.Log.LogError($"SuperBuild: {e}");
             }
         }
 
         private static DefaultUIButton Make(DefaultUIButton back, string text, int index, bool laidOut, Action onClick)
         {
             var button = Instantiate(back, back.transform.parent);
-            button.name = "SuperCraft " + text;
+            button.name = "SuperBuild " + text;
             button.transform.SetSiblingIndex(back.transform.GetSiblingIndex() + index);
 
             // Without a layout group the copy would sit exactly on top of Back, so move it along, away from the
@@ -111,7 +111,7 @@ namespace SuperCraft.Plugin.UI
                 }
                 catch (Exception e)
                 {
-                    SuperCraftPlugin.Log.LogError($"SuperCraft '{text}' failed: {e}");
+                    SuperBuildPlugin.Log.LogError($"SuperBuild '{text}' failed: {e}");
                 }
             });
             button.gameObject.SetActive(true);

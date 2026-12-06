@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
-namespace SuperCraft.Core
+namespace SuperBuild.Core
 {
     /// <summary>A type of round.</summary>
     public sealed class Ammo

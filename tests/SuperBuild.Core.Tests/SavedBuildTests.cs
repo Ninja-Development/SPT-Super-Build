@@ -1,4 +1,4 @@
-using SuperCraft.Core;
+using SuperBuild.Core;
 using Xunit;
 
 public sealed class SavedBuildTests : IDisposable
@@ -6,7 +6,7 @@ public sealed class SavedBuildTests : IDisposable
     private readonly Dictionary<string, Part> _catalog = new();
     private readonly List<Offer> _offers = new();
     private readonly Weapon _gun = new("gun", "gun") { Ergonomics = 50, BaseRecoilVertical = 100, BaseRecoilHorizontal = 200 };
-    private readonly string _folder = Path.Combine(Path.GetTempPath(), "supercraft-" + Guid.NewGuid().ToString("N"));
+    private readonly string _folder = Path.Combine(Path.GetTempPath(), "superbuild-" + Guid.NewGuid().ToString("N"));
 
     private string File_ => Path.Combine(_folder, "saved-builds.json");
 

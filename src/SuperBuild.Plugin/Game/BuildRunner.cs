@@ -7,14 +7,14 @@ using EFT;
 using EFT.InventoryLogic;
 using EFT.Trading;
 using EFT.UI;
-using SuperCraft.Core;
-using SuperCraft.Plugin.UI;
-using CoreWeapon = SuperCraft.Core.Weapon;
+using SuperBuild.Core;
+using SuperBuild.Plugin.UI;
+using CoreWeapon = SuperBuild.Core.Weapon;
 using Item = EFT.InventoryLogic.Item;
 using Slot = EFT.InventoryLogic.Slot;
 using Weapon = EFT.InventoryLogic.Weapon;
 
-namespace SuperCraft.Plugin.Game
+namespace SuperBuild.Plugin.Game
 {
     /// <summary>
     /// Build Best on a real weapon: choose the parts, buy the missing ones from traders with roubles, then fit
@@ -56,7 +56,7 @@ namespace SuperCraft.Plugin.Game
             }
             catch (Exception e)
             {
-                SuperCraftPlugin.Log.LogError($"Build Best failed: {e}");
+                SuperBuildPlugin.Log.LogError($"Build Best failed: {e}");
                 Actions.Warn("Build Best failed. See BepInEx\\LogOutput.log for details.");
             }
             finally
@@ -68,7 +68,7 @@ namespace SuperCraft.Plugin.Game
                 }
                 catch (Exception e)
                 {
-                    SuperCraftPlugin.Log.LogWarning($"Could not refresh the modding screen: {e.Message}");
+                    SuperBuildPlugin.Log.LogWarning($"Could not refresh the modding screen: {e.Message}");
                 }
             }
         }
@@ -101,7 +101,7 @@ namespace SuperCraft.Plugin.Game
             var options = RangeProfile.Options(range);
             options.Money = Money.Total(_stash);
             options.Muzzle = muzzle;
-            var saved = SuperCraftPlugin.Store?.ActiveFor(coreWeapon.Id, range);
+            var saved = SuperBuildPlugin.Store?.ActiveFor(coreWeapon.Id, range);
 
             // The search can take seconds on weapons with many parts, so keep it off the game's main thread.
             var result = await Task.Run(() => BuildOptimizer.Optimize(coreWeapon, catalog, offers.Offers, options, saved));
@@ -110,7 +110,7 @@ namespace SuperCraft.Plugin.Game
                 Actions.Warn($"No build found: {result.FailureReason}");
                 return;
             }
-            SuperCraftPlugin.Log.LogInfo($"Chosen {label} build ({result.TotalCost} roubles, proven best: {result.ProvenBest}):\n  " +
+            SuperBuildPlugin.Log.LogInfo($"Chosen {label} build ({result.TotalCost} roubles, proven best: {result.ProvenBest}):\n  " +
                 string.Join("\n  ", result.Steps.Select(s => $"{s.SlotPath} = {s.Part.Name} [{s.Offer.Seller}, {s.Offer.PriceRoubles}]")));
 
             // 1. Buy. Nothing on the weapon changes until every purchase has gone through.
@@ -180,7 +180,7 @@ namespace SuperCraft.Plugin.Game
             var payment = Money.PickPayment(_stash, purchase.Price);
             if (payment == null)
             {
-                SuperCraftPlugin.Log.LogWarning($"Not enough roubles in the stash for {purchase.Price}.");
+                SuperBuildPlugin.Log.LogWarning($"Not enough roubles in the stash for {purchase.Price}.");
                 return null;
             }
 
@@ -189,7 +189,7 @@ namespace SuperCraft.Plugin.Game
             var result = await purchase.Confirm(payment);
             if (result.Failed)
             {
-                SuperCraftPlugin.Log.LogWarning($"Purchase of {templateId} refused: {result.Error}");
+                SuperBuildPlugin.Log.LogWarning($"Purchase of {templateId} refused: {result.Error}");
                 return null;
             }
 
@@ -199,12 +199,12 @@ namespace SuperCraft.Plugin.Game
                 var item = _stash.GetAllItems().FirstOrDefault(i => !before.Contains(i.Id) && i.StringTemplateId == templateId);
                 if (item != null)
                 {
-                    SuperCraftPlugin.Log.LogInfo($"Bought {templateId} for {purchase.Price} roubles.");
+                    SuperBuildPlugin.Log.LogInfo($"Bought {templateId} for {purchase.Price} roubles.");
                     return item;
                 }
                 await Task.Delay(100);
             }
-            SuperCraftPlugin.Log.LogWarning($"Bought {templateId}, but it did not appear in the stash.");
+            SuperBuildPlugin.Log.LogWarning($"Bought {templateId}, but it did not appear in the stash.");
             return null;
         }
 
@@ -339,7 +339,7 @@ namespace SuperCraft.Plugin.Game
 
         private static bool Fail(string message)
         {
-            SuperCraftPlugin.Log.LogWarning(message);
+            SuperBuildPlugin.Log.LogWarning(message);
             Actions.Warn(message + " Bought parts are in your stash.");
             return false;
         }

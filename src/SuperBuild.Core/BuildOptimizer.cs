@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
-namespace SuperCraft.Core
+namespace SuperBuild.Core
 {
     /// <summary>
     /// Finds the highest scoring set of parts for a weapon (branch and bound over the slot tree).

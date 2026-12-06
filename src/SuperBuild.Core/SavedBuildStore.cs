@@ -4,7 +4,7 @@ using System.IO;
 using System.Linq;
 using Newtonsoft.Json;
 
-namespace SuperCraft.Core
+namespace SuperBuild.Core
 {
     /// <summary>Saved builds kept in a JSON file.</summary>
     public sealed class SavedBuildStore

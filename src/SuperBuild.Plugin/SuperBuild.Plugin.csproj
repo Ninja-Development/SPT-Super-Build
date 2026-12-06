@@ -3,10 +3,10 @@
     <TargetFramework>netstandard2.1</TargetFramework>
     <LangVersion>latest</LangVersion>
     <Nullable>enable</Nullable>
-    <AssemblyName>SuperCraft</AssemblyName>
-    <RootNamespace>SuperCraft.Plugin</RootNamespace>
+    <AssemblyName>SuperBuild</AssemblyName>
+    <RootNamespace>SuperBuild.Plugin</RootNamespace>
     <!-- Keep in step with the version in Plugin.cs. package.ps1 names the zip after this. -->
-    <Version>0.1.0</Version>
+    <Version>1.0.0</Version>
     <!-- The game's own assemblies cannot be downloaded, so the plugin compiles against an SPT install.
          Override with: dotnet build -p:SptPath="C:\Games\SPT" -->
     <SptPath Condition="'$(SptPath)' == ''">E:\SPT</SptPath>
@@ -34,6 +34,6 @@
     <Reference Include="spt-reflection" HintPath="$(SptPath)\BepInEx\plugins\spt\spt-reflection.dll" Private="false" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\SuperCraft.Core\SuperCraft.Core.csproj" />
+    <ProjectReference Include="..\SuperBuild.Core\SuperBuild.Core.csproj" />
   </ItemGroup>
 </Project>

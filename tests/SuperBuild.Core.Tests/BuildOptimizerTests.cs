@@ -1,4 +1,4 @@
-using SuperCraft.Core;
+using SuperBuild.Core;
 using Xunit;
 
 public class BuildOptimizerTests

@@ -3,12 +3,12 @@ using EFT.Communications;
 using EFT.InventoryLogic;
 using EFT.UI;
 using EFT.UI.WeaponModding;
-using SuperCraft.Core;
-using SuperCraft.Plugin.Game;
+using SuperBuild.Core;
+using SuperBuild.Plugin.Game;
 using UnityEngine;
 using Weapon = EFT.InventoryLogic.Weapon;
 
-namespace SuperCraft.Plugin.UI
+namespace SuperBuild.Plugin.UI
 {
     /// <summary>What each button does.</summary>
     internal static class Actions
@@ -50,13 +50,13 @@ namespace SuperCraft.Plugin.UI
 
         public static void Notify(string message)
         {
-            SuperCraftPlugin.Log.LogInfo(message);
+            SuperBuildPlugin.Log.LogInfo(message);
             NotificationManager.DisplayMessageNotification(message);
         }
 
         public static void Warn(string message)
         {
-            SuperCraftPlugin.Log.LogInfo(message);
+            SuperBuildPlugin.Log.LogInfo(message);
             NotificationManager.DisplayWarningNotification(message);
         }
     }

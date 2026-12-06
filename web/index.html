@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Super Build</title>
+  <style>
+    html, body {
+      margin: 0;
+      height: 100%;
+      background: #000;
+      color: #ddd;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+    main {
+      min-height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1.5rem;
+      padding: 2rem 1rem;
+      box-sizing: border-box;
+      text-align: center;
+    }
+    img {
+      width: min(320px, 80vw);
+      height: auto;
+    }
+    p {
+      margin: 0;
+      max-width: 34rem;
+      color: #999;
+      line-height: 1.5;
+    }
+    a.download {
+      display: inline-block;
+      padding: 0.9rem 2rem;
+      border: 1px solid #ff6b10;
+      border-radius: 6px;
+      color: #ff6b10;
+      text-decoration: none;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+    }
+    a.download:hover,
+    a.download:focus-visible {
+      background: #ff6b10;
+      color: #000;
+    }
+    small {
+      color: #666;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <img src="super-build.png" alt="Super Build logo">
+    <p>The best weapon build for your range, bought and fitted in one click. A mod for SPT 4.1.x.</p>
+    <a class="download" href="SuperBuild-1.0.0.zip" download>Download Super Build 1.0.0</a>
+    <small>Extract the zip into your SPT folder, the one that contains BepInEx.</small>
+  </main>
+</body>
+</html>

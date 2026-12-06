@@ -6,6 +6,6 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="..\..\src\SuperCraft.Core\SuperCraft.Core.csproj" />
+    <ProjectReference Include="..\..\src\SuperBuild.Core\SuperBuild.Core.csproj" />
   </ItemGroup>
 </Project>

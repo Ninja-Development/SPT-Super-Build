@@ -5,9 +5,9 @@ using EFT.UI;
 using EFT.UI.WeaponModding;
 using HarmonyLib;
 using SPT.Reflection.Patching;
-using SuperCraft.Plugin.UI;
+using SuperBuild.Plugin.UI;
 
-namespace SuperCraft.Plugin.Patches
+namespace SuperBuild.Plugin.Patches
 {
     /// <summary>The screen opened with right-click → Modding on a weapon.</summary>
     internal class WeaponModdingScreenPatch : ModulePatch

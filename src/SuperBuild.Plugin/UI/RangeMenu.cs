@@ -2,11 +2,11 @@ using System;
 using System.Collections.Generic;
 using Comfort.Common;
 using EFT.UI;
-using SuperCraft.Core;
+using SuperBuild.Core;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace SuperCraft.Plugin.UI
+namespace SuperBuild.Plugin.UI
 {
     /// <summary>
     /// Build Best's menu: Close, Mid and Long Range, each with a sub-menu (on hover) of Loud and Silenced.
@@ -64,7 +64,7 @@ namespace SuperCraft.Plugin.UI
             }
             catch (Exception e)
             {
-                SuperCraftPlugin.Log.LogError($"SuperCraft Build Best ({range}, {muzzle}) failed: {e}");
+                SuperBuildPlugin.Log.LogError($"SuperBuild Build Best ({range}, {muzzle}) failed: {e}");
             }
         }
 

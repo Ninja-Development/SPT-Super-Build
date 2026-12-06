@@ -1,4 +1,4 @@
-# SPT Super Craft
+# SPT Super Build
 
 A mod for SPT (single-player Escape From Tarkov). It builds the best weapon for the range you choose, buying and
 fitting the parts for you. It also buys the right ammo from a weapon's right-click menu.
@@ -41,16 +41,16 @@ end says what was bought. It also says if no optic, laser, flashlight or suppres
 You need SPT 4.1.x installed and started at least once. The mod has been tested on SPT 4.1.6.
 
 1. Close the game.
-2. Extract `SuperCraft-0.1.0.zip` into your SPT folder (the one containing `BepInEx`). You should end up with:
+2. Extract `SuperBuild-1.0.0.zip` into your SPT folder (the one containing `BepInEx`). You should end up with:
    ```
-   <SPT folder>\BepInEx\plugins\SuperCraft\SuperCraft.dll
-   <SPT folder>\BepInEx\plugins\SuperCraft\SuperCraft.Core.dll
+   <SPT folder>\BepInEx\plugins\SuperBuild\SuperBuild.dll
+   <SPT folder>\BepInEx\plugins\SuperBuild\SuperBuild.Core.dll
    ```
-3. Start the game. `<SPT folder>\BepInEx\LogOutput.log` should contain `SuperCraft loaded`.
+3. Start the game. `<SPT folder>\BepInEx\LogOutput.log` should contain `SuperBuild loaded`.
 
-To uninstall, delete the `BepInEx\plugins\SuperCraft` folder.
+To uninstall, delete the `BepInEx\plugins\SuperBuild` folder.
 
-If something goes wrong, look for lines mentioning SuperCraft in `BepInEx\LogOutput.log`.
+If something goes wrong, look for lines mentioning SuperBuild in `BepInEx\LogOutput.log`.
 
 ## Building from source
 
@@ -60,4 +60,4 @@ Needs the .NET SDK and an SPT install. From PowerShell, with the game closed:
 .\package.ps1 -SptPath "C:\path\to\SPT"
 ```
 
-This builds the mod, creates `dist\SuperCraft-0.1.0.zip` and installs it into that SPT folder.
+This builds the mod, creates `dist\SuperBuild-1.0.0.zip` and installs it into that SPT folder.

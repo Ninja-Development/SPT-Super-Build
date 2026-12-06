@@ -5,12 +5,12 @@ using System.Text.RegularExpressions;
 using Comfort.Common;
 using EFT;
 using EFT.InventoryLogic;
-using CorePart = SuperCraft.Core.Part;
-using CoreSlot = SuperCraft.Core.Slot;
-using CoreWeapon = SuperCraft.Core.Weapon;
-using SightKind = SuperCraft.Core.SightKind;
+using CorePart = SuperBuild.Core.Part;
+using CoreSlot = SuperBuild.Core.Slot;
+using CoreWeapon = SuperBuild.Core.Weapon;
+using SightKind = SuperBuild.Core.SightKind;
 
-namespace SuperCraft.Plugin.Game
+namespace SuperBuild.Plugin.Game
 {
     /// <summary>
     /// Turns the game's item templates into the optimizer's parts. Same rules as the command-line tool, which
@@ -91,10 +91,10 @@ namespace SuperCraft.Plugin.Game
                 }
 
                 part.IsSuppressor = template is SilencerTemplate;
-                SuperCraft.Core.TacticalDevices.Classify(part);
+                SuperBuild.Core.TacticalDevices.Classify(part);
                 parts[id] = part;
             }
-            SuperCraftPlugin.Log.LogInfo($"SuperCraft catalog: {parts.Count} weapons and parts.");
+            SuperBuildPlugin.Log.LogInfo($"SuperBuild catalog: {parts.Count} weapons and parts.");
             return parts;
         }
 

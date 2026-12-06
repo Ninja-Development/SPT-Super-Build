@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Converters;
 
-namespace SuperCraft.Core
+namespace SuperBuild.Core
 {
     /// <summary>A build the player saved for one weapon type.</summary>
     public sealed class SavedBuild

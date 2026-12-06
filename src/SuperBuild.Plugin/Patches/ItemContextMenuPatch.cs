@@ -4,12 +4,12 @@ using EFT.InventoryLogic;
 using EFT.UI;
 using HarmonyLib;
 using SPT.Reflection.Patching;
-using SuperCraft.Core;
-using SuperCraft.Plugin.Game;
+using SuperBuild.Core;
+using SuperBuild.Plugin.Game;
 using UnityEngine;
 using Weapon = EFT.InventoryLogic.Weapon;
 
-namespace SuperCraft.Plugin.Patches
+namespace SuperBuild.Plugin.Patches
 {
     /// <summary>
     /// The Buy Ammo entries on a weapon's right-click menu in the inventory and stash. The menu's entries come
@@ -34,9 +34,9 @@ namespace SuperCraft.Plugin.Patches
             {
                 return false;
             }
-            menu._dynamicInteractions[BestKey] = new DynamicContextInteraction("supercraft_ammo_best", BestKey,
+            menu._dynamicInteractions[BestKey] = new DynamicContextInteraction("superbuild_ammo_best", BestKey,
                 () => AmmoBuyer.Start(weapon, AmmoChoice.Best));
-            menu._dynamicInteractions[BudgetKey] = new DynamicContextInteraction("supercraft_ammo_budget", BudgetKey,
+            menu._dynamicInteractions[BudgetKey] = new DynamicContextInteraction("superbuild_ammo_budget", BudgetKey,
                 () => AmmoBuyer.Start(weapon, AmmoChoice.Balanced));
             return true;
         }
@@ -48,7 +48,7 @@ namespace SuperCraft.Plugin.Patches
     /// </summary>
     internal class BuyAmmoPositionPatch : ModulePatch
     {
-        private const string NamePrefix = "SuperCraft ";
+        private const string NamePrefix = "SuperBuild ";
 
         protected override MethodBase GetTargetMethod() =>
             AccessTools.Method(typeof(InteractionButtonsContainer), nameof(InteractionButtonsContainer.CreateContextButton),
@@ -82,7 +82,7 @@ namespace SuperCraft.Plugin.Patches
             }
             catch (Exception e)
             {
-                SuperCraftPlugin.Log.LogError($"SuperCraft could not move Buy Ammo: {e}");
+                SuperBuildPlugin.Log.LogError($"SuperBuild could not move Buy Ammo: {e}");
             }
         }
     }
@@ -103,7 +103,7 @@ namespace SuperCraft.Plugin.Patches
             }
             catch (Exception e)
             {
-                SuperCraftPlugin.Log.LogError($"SuperCraft could not add Buy Ammo: {e}");
+                SuperBuildPlugin.Log.LogError($"SuperBuild could not add Buy Ammo: {e}");
             }
         }
     }
@@ -136,7 +136,7 @@ namespace SuperCraft.Plugin.Patches
             }
             catch (Exception e)
             {
-                SuperCraftPlugin.Log.LogError($"SuperCraft could not add Buy Ammo: {e}");
+                SuperBuildPlugin.Log.LogError($"SuperBuild could not add Buy Ammo: {e}");
             }
         }
     }

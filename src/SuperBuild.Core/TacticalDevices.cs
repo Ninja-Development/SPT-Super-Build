@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace SuperCraft.Core
+namespace SuperBuild.Core
 {
     /// <summary>
     /// Which tactical devices have a red laser or a flashlight. The game's item data does not say: a device is only

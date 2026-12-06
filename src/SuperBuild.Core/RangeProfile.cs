@@ -1,4 +1,4 @@
-namespace SuperCraft.Core
+namespace SuperBuild.Core
 {
     public enum BuildRange
     {

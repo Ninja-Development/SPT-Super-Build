@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace SuperCraft.Core
+namespace SuperBuild.Core
 {
     public sealed class Slot
     {

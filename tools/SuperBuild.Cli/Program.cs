@@ -2,11 +2,11 @@ using System.Diagnostics;
 using System.Globalization;
 using System.Text.Json;
 using System.Text.RegularExpressions;
-using SuperCraft.Core;
+using SuperBuild.Core;
 
 if (args.Length < 3)
 {
-    Console.WriteLine("Usage: SuperCraft.Cli <items.json> <handbook.json> <weapon name or id> [--range close|mid|long] [--save <build name>]");
+    Console.WriteLine("Usage: SuperBuild.Cli <items.json> <handbook.json> <weapon name or id> [--range close|mid|long] [--save <build name>]");
     Console.WriteLine("Saved builds are kept in saved-builds.json in the current folder.");
     return 1;
 }

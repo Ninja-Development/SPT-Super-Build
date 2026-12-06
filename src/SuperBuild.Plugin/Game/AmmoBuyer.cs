@@ -8,14 +8,14 @@ using EFT.InventoryLogic;
 using EFT.Trading;
 using EFT.UI;
 using HarmonyLib;
-using SuperCraft.Core;
-using SuperCraft.Plugin.UI;
+using SuperBuild.Core;
+using SuperBuild.Plugin.UI;
 using UnityEngine;
-using Ammo = SuperCraft.Core.Ammo;
+using Ammo = SuperBuild.Core.Ammo;
 using Slot = EFT.InventoryLogic.Slot;
 using Weapon = EFT.InventoryLogic.Weapon;
 
-namespace SuperCraft.Plugin.Game
+namespace SuperBuild.Plugin.Game
 {
     /// <summary>
     /// Buy Ammo: picks the Best or Budget round for the weapon, asks how many rounds to buy with a slider, then
@@ -84,7 +84,7 @@ namespace SuperCraft.Plugin.Game
             catch (Exception e)
             {
                 Forget();
-                SuperCraftPlugin.Log.LogError($"Buy Ammo failed: {e}");
+                SuperBuildPlugin.Log.LogError($"Buy Ammo failed: {e}");
                 Actions.Warn("Buy Ammo failed. See BepInEx\\LogOutput.log for details.");
             }
         }
@@ -252,13 +252,13 @@ namespace SuperCraft.Plugin.Game
                     var result = await purchase.Confirm(payment, step.Rounds);
                     if (result.Failed)
                     {
-                        SuperCraftPlugin.Log.LogWarning($"Ammo purchase from {step.Offer.Seller} refused: {result.Error}");
+                        SuperBuildPlugin.Log.LogWarning($"Ammo purchase from {step.Offer.Seller} refused: {result.Error}");
                         Actions.Warn($"{step.Offer.Seller} refused the sale: {result.Error}");
                         break;
                     }
                     bought += step.Rounds;
                     spent += step.Cost;
-                    SuperCraftPlugin.Log.LogInfo($"Bought {step.Rounds} x {ammo.Id} from {step.Offer.Seller} for {step.Cost} roubles.");
+                    SuperBuildPlugin.Log.LogInfo($"Bought {step.Rounds} x {ammo.Id} from {step.Offer.Seller} for {step.Cost} roubles.");
                 }
 
                 string summary = bought > 0
@@ -272,7 +272,7 @@ namespace SuperCraft.Plugin.Game
             }
             catch (Exception e)
             {
-                SuperCraftPlugin.Log.LogError($"Buy Ammo failed: {e}");
+                SuperBuildPlugin.Log.LogError($"Buy Ammo failed: {e}");
                 Actions.Warn("Buy Ammo failed. See BepInEx\\LogOutput.log for details.");
             }
             finally

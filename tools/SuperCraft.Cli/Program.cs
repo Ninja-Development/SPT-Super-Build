@@ -55,6 +55,7 @@ foreach (var entry in items.RootElement.EnumerateObject())
     part.AccuracyPercent = Number(props, "Accuracy");
 
     var kinds = Ancestors(items.RootElement, item).ToList();
+    part.IsSuppressor = kinds.Contains("Silencer");
     if (kinds.Contains("Barrel")) part.BarrelSpread = Number(props, "CenterOfImpact");
     if (kinds.Contains("Sights") && !kinds.Contains("IronSight"))
     {
@@ -105,10 +106,19 @@ if (rangeAt >= 0 && (rangeAt + 1 >= args.Length || !Enum.TryParse(args[rangeAt +
     return 1;
 }
 
+var muzzle = MuzzleChoice.Any;
+var muzzleAt = Array.IndexOf(args, "--muzzle");
+if (muzzleAt >= 0 && (muzzleAt + 1 >= args.Length || !Enum.TryParse(args[muzzleAt + 1], true, out muzzle)))
+{
+    Console.WriteLine("--muzzle must be any, loud or silenced.");
+    return 1;
+}
+
 var store = new SavedBuildStore("saved-builds.json");
 var timer = Stopwatch.StartNew();
-var result = BuildOptimizer.Optimize(weapon, catalog, offers, RangeProfile.Options(range),
-    store.ActiveFor(weapon.Id, range));
+var buildOptions = RangeProfile.Options(range);
+buildOptions.Muzzle = muzzle;
+var result = BuildOptimizer.Optimize(weapon, catalog, offers, buildOptions, store.ActiveFor(weapon.Id, range));
 timer.Stop();
 
 if (!result.Success)
@@ -117,12 +127,14 @@ if (!result.Success)
     return 2;
 }
 
-Console.WriteLine($"{weapon.Name}, {range} range");
+Console.WriteLine($"{weapon.Name}, {range} range" + (muzzle == MuzzleChoice.Any ? "" : $", {muzzle.ToString().ToLowerInvariant()}"));
 Console.WriteLine(result.Optic is { } optic
     ? $"Optic      {optic.Part.Name} ({optic.Part.MinZoom:0.##}x to {optic.Part.MaxZoom:0.##}x)"
     : "Optic      none that suits this range could be fitted");
 Console.WriteLine("Laser      " + (result.Steps.FirstOrDefault(s => s.Part.HasRedLaser)?.Part.Name ?? "no red laser could be fitted"));
 Console.WriteLine("Light      " + (result.Steps.FirstOrDefault(s => s.Part.HasLight)?.Part.Name ?? "no flashlight could be fitted"));
+Console.WriteLine("Suppressor " + (result.Steps.FirstOrDefault(s => s.Part.IsSuppressor)?.Part.Name ??
+                                   (result.SuppressorMissing ? "none could be fitted" : "none")));
 if (result.SavedBuild != null)
     Console.WriteLine($"Following saved build '{result.SavedBuild.Name}' ({result.SavedBuild.Id})");
 foreach (var missing in result.Substitutions)

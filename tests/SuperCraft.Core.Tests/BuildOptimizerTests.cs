@@ -191,6 +191,81 @@ public class BuildOptimizerTests
     }
 
     [Fact]
+    public void SilencedFitsASuppressorEvenAtACostInStats()
+    {
+        Add("brake", recoil: -10);
+        Add("can", ergo: -5, recoil: -2).IsSuppressor = true;
+        _gun.Slots.Add(Optional("mod_muzzle", "brake", "can"));
+
+        Assert.Equal(new[] { "brake" }, Ids(Run()));
+        var r = Run(new BuildOptions { Muzzle = MuzzleChoice.Silenced });
+        Assert.Equal(new[] { "can" }, Ids(r));
+        Assert.False(r.SuppressorMissing);
+    }
+
+    [Fact]
+    public void LoudNeverFitsASuppressor()
+    {
+        Add("can", recoil: -20).IsSuppressor = true;
+        _gun.Slots.Add(Optional("mod_muzzle", "can"));
+
+        Assert.Equal(new[] { "can" }, Ids(Run()));
+        Assert.Empty(Ids(Run(new BuildOptions { Muzzle = MuzzleChoice.Loud })));
+    }
+
+    [Fact]
+    public void LoudKeepsAnIntegralSuppressorTheWeaponNeeds()
+    {
+        Add("integral").IsSuppressor = true;
+        _gun.Slots.Add(Required("mod_muzzle", "integral"));
+
+        Assert.Equal(new[] { "integral" }, Ids(Run(new BuildOptions { Muzzle = MuzzleChoice.Loud })));
+    }
+
+    [Fact]
+    public void SilencedSaysSoWhenNoSuppressorFits()
+    {
+        Add("brake", recoil: -10);
+        _gun.Slots.Add(Optional("mod_muzzle", "brake"));
+
+        Assert.True(Run(new BuildOptions { Muzzle = MuzzleChoice.Silenced }).SuppressorMissing);
+    }
+
+    [Fact]
+    public void FallsBackToTwentyRoundsWhenTheWantedSizeIsNotOnOffer()
+    {
+        Add("ten", ergo: 5).MagazineCapacity = 10;
+        Add("twenty", ergo: -2).MagazineCapacity = 20;
+        _gun.Slots.Add(Optional("mod_magazine", "ten", "twenty"));
+
+        Assert.Equal(new[] { "twenty" }, Ids(Run(new BuildOptions { MinMagazineCapacity = 30 })));
+    }
+
+    [Fact]
+    public void TakesASmallMagazineWhenNothingReachesTwenty()
+    {
+        Add("ten").MagazineCapacity = 10;
+        Add("seventeen").MagazineCapacity = 17;
+        _gun.Slots.Add(Optional("mod_magazine", "ten", "seventeen"));
+
+        var r = Run(new BuildOptions { MagazineRoundWeight = 0.1 });
+
+        Assert.Equal(new[] { "seventeen" }, Ids(r));
+    }
+
+    [Fact]
+    public void CloseRangePrefersABiggerMagazineThanLongRange()
+    {
+        Add("twenty", ergo: 2).MagazineCapacity = 20;
+        Add("thirty").MagazineCapacity = 30;
+        Add("sixty", ergo: -8).MagazineCapacity = 60;
+        _gun.Slots.Add(Optional("mod_magazine", "twenty", "thirty", "sixty"));
+
+        Assert.Equal(new[] { "sixty" }, Ids(Run(RangeProfile.Options(BuildRange.Close))));
+        Assert.Equal(new[] { "twenty" }, Ids(Run(RangeProfile.Options(BuildRange.Long))));
+    }
+
+    [Fact]
     public void AlwaysFillsMagazineWithAtLeastMinimumCapacity()
     {
         Add("tiny", ergo: -1).MagazineCapacity = 10;

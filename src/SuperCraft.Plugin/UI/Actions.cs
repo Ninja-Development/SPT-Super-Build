@@ -14,7 +14,8 @@ namespace SuperCraft.Plugin.UI
     internal static class Actions
     {
         /// <summary>Shows the Close / Mid / Long choice; picking one buys and fits the parts.</summary>
-        public static void ChooseRange(Component screen, Item? item)
+        /// <param name="above">The button clicked. The menu opens just above it; without it, at the mouse.</param>
+        public static void ChooseRange(Component screen, Item? item, RectTransform? above = null)
         {
             if (!(item is Weapon weapon))
             {
@@ -28,13 +29,13 @@ namespace SuperCraft.Plugin.UI
                 return;
             }
 
-            var menu = new PopupMenu(ItemUiContext.Instance);
-            foreach (var range in new[] { BuildRange.Close, BuildRange.Mid, BuildRange.Long })
-            {
-                menu.Add(range + " Range",
-                    () => BuildRunner.Run(weapon, modding.InventoryController, range, () => modding.UpdateItem(weapon)));
-            }
+            var menu = new RangeMenu(ItemUiContext.Instance, (range, muzzle) =>
+                BuildRunner.Run(weapon, modding.InventoryController, range, muzzle, () => modding.UpdateItem(weapon)));
             menu.Show(Input.mousePosition);
+            if (above != null)
+            {
+                menu.MoveAbove(above);
+            }
         }
 
         public static void SaveBuild(Item? item)

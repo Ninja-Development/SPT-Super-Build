@@ -28,9 +28,12 @@ namespace SuperCraft.Core
             switch (range)
             {
                 case BuildRange.Close:
-                    // Fast aiming and handling first.
+                    // Fast aiming and handling first, and a big magazine: fights up close are long bursts.
                     options.RecoilWeight = 0.7;
                     options.ErgonomicsWeight = 1.0;
+                    options.MinMagazineCapacity = 30;
+                    options.MagazineRoundWeight = 0.6;
+                    options.MagazineRoundsCap = 60;
                     break;
                 case BuildRange.Mid:
                     options.RecoilWeight = 1.0;
@@ -38,6 +41,9 @@ namespace SuperCraft.Core
                     options.VelocityWeight = 0.25;
                     options.AccuracyWeight = 0.25;
                     options.BarrelPrecisionWeight = 0.25;
+                    options.MinMagazineCapacity = 30;
+                    options.MagazineRoundWeight = 0.2;
+                    options.MagazineRoundsCap = 40;
                     break;
                 case BuildRange.Long:
                     // Handling matters little; bullet speed and grouping matter a lot.
@@ -46,6 +52,9 @@ namespace SuperCraft.Core
                     options.VelocityWeight = 1.0;
                     options.AccuracyWeight = 1.0;
                     options.BarrelPrecisionWeight = 1.0;
+                    // Few, aimed shots: 20 rounds is enough, so size adds nothing and handling picks the magazine.
+                    options.MinMagazineCapacity = 20;
+                    options.MagazineRoundWeight = 0;
                     break;
             }
             return options;

@@ -58,7 +58,9 @@ namespace SuperCraft.Plugin.UI
                 $"Adding buttons to {_screen.GetType().Name}: Back is under '{parent.name}' " +
                 $"(layout group: {laidOut}, position {backRect.anchoredPosition}, size {backRect.rect.size}).");
 
-            Make(back, "Build Best", 1, laidOut, () => StartCoroutine(NextFrame(() => Actions.ChooseRange(_screen, CurrentItem))));
+            DefaultUIButton? buildBest = null;
+            buildBest = Make(back, "Build Best", 1, laidOut, () => StartCoroutine(NextFrame(() =>
+                Actions.ChooseRange(_screen, CurrentItem, buildBest != null ? (RectTransform)buildBest.transform : null))));
             Make(back, "Save Build", 2, laidOut, () => Actions.SaveBuild(CurrentItem));
         }
 
@@ -79,7 +81,7 @@ namespace SuperCraft.Plugin.UI
             }
         }
 
-        private static void Make(DefaultUIButton back, string text, int index, bool laidOut, Action onClick)
+        private static DefaultUIButton Make(DefaultUIButton back, string text, int index, bool laidOut, Action onClick)
         {
             var button = Instantiate(back, back.transform.parent);
             button.name = "SuperCraft " + text;
@@ -113,6 +115,7 @@ namespace SuperCraft.Plugin.UI
                 }
             });
             button.gameObject.SetActive(true);
+            return button;
         }
     }
 }

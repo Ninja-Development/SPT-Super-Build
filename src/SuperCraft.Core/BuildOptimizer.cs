@@ -129,6 +129,7 @@ namespace SuperCraft.Core
             // For a red laser and for a flashlight, when wanted. Each counted once per build.
             private const double LaserBonus = 5_000;
             private const double LightBonus = 5_000;
+            private const double SuppressorBonus = 5_000;
             // For putting something else where the saved part is unavailable.
             private const double SubstituteBonus = 1_000;
 
@@ -255,6 +256,7 @@ namespace SuperCraft.Core
                     OpticMissing = _options.Range != null && !_best.Any(s => CountsAsOptic(s.SlotPath, s.Part)),
                     LaserMissing = _options.WantRedLaser && !_best.Any(s => IsWantedLaser(s.Part)),
                     LightMissing = _options.WantLight && !_best.Any(s => IsWantedLight(s.Part)),
+                    SuppressorMissing = _options.Muzzle == MuzzleChoice.Silenced && !_best.Any(s => s.Part.IsSuppressor),
                     ProvenBest = !_limitHit
                 };
             }
@@ -328,7 +330,10 @@ namespace SuperCraft.Core
                 double value = _options.VelocityWeight * part.VelocityPercent +
                                _options.AccuracyWeight * part.AccuracyPercent -
                                _options.BarrelPrecisionWeight * part.BarrelSpread * 1000 +
-                               (Preference(part) ?? 0);
+                               (Preference(part) ?? 0) +
+                               _options.MagazineRoundWeight * Math.Min(part.MagazineCapacity, _options.MagazineRoundsCap) +
+                               // Only one suppressor fits on a muzzle, so a per-part bonus is earned at most once.
+                               (_options.Muzzle == MuzzleChoice.Silenced && part.IsSuppressor ? SuppressorBonus : 0);
 
                 if (_saved != null && _saved.Parts.TryGetValue(path, out var id))
                     value += id == part.Id ? SavedPartBonus : SubstituteBonus;
@@ -524,9 +529,20 @@ namespace SuperCraft.Core
                     if (e.OpticScore > Impossible) result.Add((part, e));
                 }
 
-                if (pinned == null && result.Any(c => c.Part.MagazineCapacity >= _options.MinMagazineCapacity))
-                    result.RemoveAll(c => c.Part.MagazineCapacity > 0 && c.Part.MagazineCapacity < _options.MinMagazineCapacity &&
-                                          !IsSaved(path, c.Part.Id));
+                // Loud: no suppressor, unless the slot must be filled and nothing else goes in it.
+                if (pinned == null && _options.Muzzle == MuzzleChoice.Loud &&
+                    (!slot.Required || result.Any(c => !c.Part.IsSuppressor)))
+                    result.RemoveAll(c => c.Part.IsSuppressor);
+
+                // The wanted magazine size if any is on offer, otherwise the floor, otherwise whatever there is.
+                if (pinned == null)
+                {
+                    int smallest = new[] { _options.MinMagazineCapacity, _options.MagazineFloor }
+                        .FirstOrDefault(min => result.Any(c => c.Part.MagazineCapacity >= min));
+                    if (smallest > 0)
+                        result.RemoveAll(c => c.Part.MagazineCapacity > 0 && c.Part.MagazineCapacity < smallest &&
+                                              !IsSaved(path, c.Part.Id));
+                }
 
                 var list = new CandidateList(result);
                 _candidates[key] = list;

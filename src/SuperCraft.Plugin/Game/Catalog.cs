@@ -90,6 +90,7 @@ namespace SuperCraft.Plugin.Game
                     SetSight(part, sight, name);
                 }
 
+                part.IsSuppressor = template is SilencerTemplate;
                 SuperCraft.Core.TacticalDevices.Classify(part);
                 parts[id] = part;
             }

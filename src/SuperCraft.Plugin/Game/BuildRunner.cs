@@ -41,7 +41,8 @@ namespace SuperCraft.Plugin.Game
             _spares = FindSpares();
         }
 
-        public static async void Run(Weapon weapon, InventoryController controller, BuildRange range, Action? refreshScreen)
+        public static async void Run(Weapon weapon, InventoryController controller, BuildRange range, MuzzleChoice muzzle,
+            Action? refreshScreen)
         {
             if (_busy)
             {
@@ -51,7 +52,7 @@ namespace SuperCraft.Plugin.Game
             _busy = true;
             try
             {
-                await new BuildRunner(weapon, controller).Execute(range);
+                await new BuildRunner(weapon, controller).Execute(range, muzzle);
             }
             catch (Exception e)
             {
@@ -72,7 +73,7 @@ namespace SuperCraft.Plugin.Game
             }
         }
 
-        private async Task Execute(BuildRange range)
+        private async Task Execute(BuildRange range, MuzzleChoice muzzle)
         {
             var catalog = Catalog.Parts;
             if (!catalog.TryGetValue(_weapon.StringTemplateId, out var found) || !(found is CoreWeapon coreWeapon))
@@ -86,7 +87,8 @@ namespace SuperCraft.Plugin.Game
                 return;
             }
 
-            Actions.Notify($"Finding the best {range} build for {_weapon.ShortName.Localized()}...");
+            string label = muzzle == MuzzleChoice.Any ? range.ToString() : $"{range} {muzzle.ToString().ToLowerInvariant()}";
+            Actions.Notify($"Finding the best {label} build for {_weapon.ShortName.Localized()}...");
 
             var offers = new OfferSet();
             offers.AddOnWeapon(_weapon, catalog);
@@ -98,6 +100,7 @@ namespace SuperCraft.Plugin.Game
 
             var options = RangeProfile.Options(range);
             options.Money = Money.Total(_stash);
+            options.Muzzle = muzzle;
             var saved = SuperCraftPlugin.Store?.ActiveFor(coreWeapon.Id, range);
 
             // The search can take seconds on weapons with many parts, so keep it off the game's main thread.
@@ -107,7 +110,7 @@ namespace SuperCraft.Plugin.Game
                 Actions.Warn($"No build found: {result.FailureReason}");
                 return;
             }
-            SuperCraftPlugin.Log.LogInfo($"Chosen {range} build ({result.TotalCost} roubles, proven best: {result.ProvenBest}):\n  " +
+            SuperCraftPlugin.Log.LogInfo($"Chosen {label} build ({result.TotalCost} roubles, proven best: {result.ProvenBest}):\n  " +
                 string.Join("\n  ", result.Steps.Select(s => $"{s.SlotPath} = {s.Part.Name} [{s.Offer.Seller}, {s.Offer.PriceRoubles}]")));
 
             // 1. Buy. Nothing on the weapon changes until every purchase has gone through.
@@ -145,8 +148,8 @@ namespace SuperCraft.Plugin.Game
             }
 
             string summary = bought.Count == 0
-                ? $"{range} build fitted using parts you already had."
-                : $"{range} build fitted. Bought {bought.Count} part(s) for {result.TotalCost:N0} roubles.";
+                ? $"{label} build fitted using parts you already had."
+                : $"{label} build fitted. Bought {bought.Count} part(s) for {result.TotalCost:N0} roubles.";
             if (result.OpticMissing)
             {
                 summary += " No suitable optic was available.";
@@ -158,6 +161,10 @@ namespace SuperCraft.Plugin.Game
             if (result.LightMissing)
             {
                 summary += " No flashlight could be fitted.";
+            }
+            if (result.SuppressorMissing)
+            {
+                summary += " No suppressor could be fitted.";
             }
             if (result.Substitutions.Count > 0)
             {

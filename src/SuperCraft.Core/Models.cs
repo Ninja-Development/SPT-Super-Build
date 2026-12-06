@@ -55,8 +55,22 @@ namespace SuperCraft.Core
         /// <summary>Has a white-light flashlight (not only infrared). See <see cref="TacticalDevices"/>.</summary>
         public bool HasLight { get; set; }
 
+        /// <summary>A suppressor (the game's "Silencer" item type).</summary>
+        public bool IsSuppressor { get; set; }
+
         public List<Slot> Slots { get; } = new List<Slot>();
         public HashSet<string> ConflictingIds { get; } = new HashSet<string>();
+    }
+
+    /// <summary>Suppressor or not.</summary>
+    public enum MuzzleChoice
+    {
+        /// <summary>Whichever gives the better stats.</summary>
+        Any,
+        /// <summary>No suppressor, unless the weapon cannot work without one (an integral suppressor).</summary>
+        Loud,
+        /// <summary>A suppressor wherever one fits and can be had, even at a cost in stats.</summary>
+        Silenced
     }
 
     public sealed class Weapon : Part
@@ -135,11 +149,26 @@ namespace SuperCraft.Core
         /// <summary>Fit a flashlight where one fits and can be had, even at a cost in stats. One is enough.</summary>
         public bool WantLight { get; set; }
 
+        /// <summary>Whether the build must carry a suppressor, must not, or may go either way.</summary>
+        public MuzzleChoice Muzzle { get; set; }
+
         /// <summary>Slots filled even though the game does not require them.</summary>
         public HashSet<string> AlwaysFill { get; } = new HashSet<string> { "mod_magazine" };
 
-        /// <summary>Smallest magazine to accept. Ignored for a slot where no available magazine is that big.</summary>
-        public int MinMagazineCapacity { get; set; } = 30;
+        /// <summary>
+        /// Smallest magazine wanted. Where no available magazine is that big, <see cref="MagazineFloor"/> applies
+        /// instead, and where none reaches that either, any magazine will do.
+        /// </summary>
+        public int MinMagazineCapacity { get; set; } = 20;
+
+        /// <summary>Smallest magazine to accept when none reaches <see cref="MinMagazineCapacity"/>.</summary>
+        public int MagazineFloor { get; set; } = 20;
+
+        /// <summary>Score gained per round a magazine holds, up to <see cref="MagazineRoundsCap"/> rounds.</summary>
+        public double MagazineRoundWeight { get; set; }
+
+        /// <summary>Rounds beyond this add nothing to a magazine's score.</summary>
+        public int MagazineRoundsCap { get; set; } = 30;
 
         /// <summary>
         /// Parts to keep, such as the player's sight. Key is the slot path from the weapon,
@@ -192,6 +221,9 @@ namespace SuperCraft.Core
 
         /// <summary>True when a flashlight was wanted but none could be fitted.</summary>
         public bool LightMissing { get; internal set; }
+
+        /// <summary>True when a suppressed build was asked for but no suppressor could be fitted.</summary>
+        public bool SuppressorMissing { get; internal set; }
 
         /// <summary>The saved build that was followed, or null for a default best build.</summary>
         public SavedBuild? SavedBuild { get; internal set; }

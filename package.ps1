@@ -52,6 +52,11 @@ try {
 finally { $archive.Dispose() }
 Write-Host "Created $zip"
 
+# The download page links to a fixed name, so its URL never changes between versions.
+$webZip = Join-Path $root 'web\super_build.zip'
+Copy-Item -LiteralPath $zip -Destination $webZip -Force
+Write-Host "Copied to $webZip for the download page"
+
 if ($SptPath) {
     # The mod was called SuperCraft before 1.0.0. Left in place, the old copy would load alongside this one.
     $old = Join-Path $SptPath 'BepInEx\plugins\SuperCraft'

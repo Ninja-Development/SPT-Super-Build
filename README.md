@@ -41,7 +41,7 @@ end says what was bought. It also says if no optic, laser, flashlight or suppres
 You need SPT 4.1.x installed and started at least once. The mod has been tested on SPT 4.1.6.
 
 1. Close the game.
-2. Extract `SuperBuild-1.0.0.zip` into your SPT folder (the one containing `BepInEx`). You should end up with:
+2. Download `SuperBuild-1.0.1.zip` from the [latest release](https://github.com/Ninja-Development/SPT-Super-Build/releases/latest) and extract it into your SPT folder (the one containing `BepInEx`). You should end up with:
    ```
    <SPT folder>\BepInEx\plugins\SuperBuild\SuperBuild.dll
    <SPT folder>\BepInEx\plugins\SuperBuild\SuperBuild.Core.dll
@@ -60,4 +60,4 @@ Needs the .NET SDK and an SPT install. From PowerShell, with the game closed:
 .\package.ps1 -SptPath "C:\path\to\SPT"
 ```
 
-This builds the mod, creates `dist\SuperBuild-1.0.0.zip` and installs it into that SPT folder.
+This builds the mod, creates `dist\SuperBuild-1.0.1.zip` and installs it into that SPT folder.

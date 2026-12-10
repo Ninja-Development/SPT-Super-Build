@@ -52,10 +52,8 @@ try {
 finally { $archive.Dispose() }
 Write-Host "Created $zip"
 
-# The download page links to a fixed name, so its URL never changes between versions.
-$webZip = Join-Path $root 'web\super_build.zip'
-Copy-Item -LiteralPath $zip -Destination $webZip -Force
-Write-Host "Copied to $webZip for the download page"
+# The download page links to this zip on the GitHub Release, so web\index.html needs the same version.
+Write-Host "To publish: create GitHub Release v$version and attach this zip"
 
 if ($SptPath) {
     # The mod was called SuperCraft before 1.0.0. Left in place, the old copy would load alongside this one.

@@ -150,6 +150,10 @@ namespace SuperBuild.Plugin.Game
             string summary = bought.Count == 0
                 ? $"{label} build fitted using parts you already had."
                 : $"{label} build fitted. Bought {bought.Count} part(s) for {result.TotalCost:N0} roubles.";
+            if (saved != null)
+            {
+                summary += " Followed your saved build.";
+            }
             if (result.OpticMissing)
             {
                 summary += " No suitable optic was available.";
@@ -217,30 +221,7 @@ namespace SuperBuild.Plugin.Game
                             i.PinLockState != EItemPinLockState.Locked)
                 .ToList();
 
-        /// <summary>Every fitted part on the weapon by slot path, such as "mod_reciever/mod_scope".</summary>
-        private Dictionary<string, Item> Fitted()
-        {
-            var map = new Dictionary<string, Item>();
-            void Walk(CompoundItem parent, string prefix)
-            {
-                foreach (var slot in parent.Slots)
-                {
-                    var child = slot.ContainedItem;
-                    if (child == null)
-                    {
-                        continue;
-                    }
-                    string path = prefix.Length == 0 ? slot.ID : prefix + "/" + slot.ID;
-                    map[path] = child;
-                    if (child is CompoundItem compound)
-                    {
-                        Walk(compound, path);
-                    }
-                }
-            }
-            Walk(_weapon, "");
-            return map;
-        }
+        private Dictionary<string, Item> Fitted() => WeaponParts.Fitted(_weapon);
 
         /// <summary>Moves parts off the weapon that do not match the build, keeping anything under them attached.</summary>
         private Task<bool> Strip(Dictionary<string, string> target) => StripUnder("", target);

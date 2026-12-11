@@ -24,13 +24,17 @@ from traders and the flea market, then fits them.
 half that penetration (**Budget**). It uses roubles, from traders and the flea market, and you choose how many
 rounds.
 
-**Save Build** is not finished yet. The button only shows a message.
+**Save Build** remembers the parts on a weapon for Close, Mid or Long range. From then on, **Build Best** for that
+range uses your parts on every copy of that weapon. If you can't get one of them, it picks a replacement and tells
+you. Saving again replaces the old build.
 
 ## How to use it
 
 | To | Do this |
 |---|---|
 | Build the best weapon | Right-click a weapon in your stash, choose **Modding**, click **Build Best**. Hover **Close**, **Mid** or **Long Range**, then pick **Loud** or **Silenced** |
+| Save your own build | Fit the parts you want, click **Save Build**, then pick **Close**, **Mid** or **Long Range** |
+| Go back to automatic builds | Click **Save Build**, hover a range marked **(saved)** and click **Forget Saved Build** |
 | Buy ammo | Right-click a weapon and pick **Buy Ammo: Best** or **Buy Ammo: Budget** (just below Inspect). Choose how many rounds on the slider |
 
 Clicking a range without picking Loud or Silenced fits a suppressor only if it gives better stats. A message at the
@@ -41,7 +45,7 @@ end says what was bought. It also says if no optic, laser, flashlight or suppres
 You need SPT 4.1.x installed and started at least once. The mod has been tested on SPT 4.1.6.
 
 1. Close the game.
-2. Download `SuperBuild-1.0.1.zip` from the [latest release](https://github.com/Ninja-Development/SPT-Super-Build/releases/latest) and extract it into your SPT folder (the one containing `BepInEx`). You should end up with:
+2. Download `SuperBuild-1.1.0.zip` from the [latest release](https://github.com/Ninja-Development/SPT-Super-Build/releases/latest) and extract it into your SPT folder (the one containing `BepInEx`). You should end up with:
    ```
    <SPT folder>\BepInEx\plugins\SuperBuild\SuperBuild.dll
    <SPT folder>\BepInEx\plugins\SuperBuild\SuperBuild.Core.dll
@@ -60,4 +64,4 @@ Needs the .NET SDK and an SPT install. From PowerShell, with the game closed:
 .\package.ps1 -SptPath "C:\path\to\SPT"
 ```
 
-This builds the mod, creates `dist\SuperBuild-1.0.1.zip` and installs it into that SPT folder.
+This builds the mod, creates `dist\SuperBuild-1.1.0.zip` and installs it into that SPT folder.

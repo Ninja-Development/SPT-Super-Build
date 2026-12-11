@@ -1,3 +1,4 @@
+using System.Linq;
 using EFT;
 using EFT.Communications;
 using EFT.InventoryLogic;
@@ -34,18 +35,53 @@ namespace SuperBuild.Plugin.UI
             menu.Show(Input.mousePosition);
             if (above != null)
             {
-                menu.MoveAbove(above);
+                RangeMenu.MoveAbove(ItemUiContext.Instance, above);
             }
         }
 
-        public static void SaveBuild(Item? item)
+        /// <summary>Shows the Close / Mid / Long choice; picking one saves the weapon's current parts for it.</summary>
+        /// <param name="above">The button clicked. The menu opens just above it; without it, at the mouse.</param>
+        public static void SaveBuild(Item? item, RectTransform? above = null)
         {
             if (!(item is Weapon weapon))
             {
                 Warn("Save Build: choose a weapon first.");
                 return;
             }
-            Notify($"Save Build clicked for {weapon.ShortName.Localized()}. Saving is not implemented yet.");
+            var store = SuperBuildPlugin.Store;
+            if (store == null)
+            {
+                Warn("Save Build: your saved builds file could not be read. See BepInEx\\LogOutput.log.");
+                return;
+            }
+
+            string weaponId = weapon.StringTemplateId;
+            string name = weapon.ShortName.Localized();
+            var saved = store.ForWeapon(weaponId).Where(b => b.IsActive).Select(b => b.Range);
+
+            var menu = new SaveMenu(ItemUiContext.Instance, saved,
+                range =>
+                {
+                    var parts = WeaponParts.Fitted(weapon)
+                        .Where(p => p.Value is Mod)
+                        .ToDictionary(p => p.Key, p => p.Value.StringTemplateId);
+                    store.Save($"{range} Range", weaponId, range, parts);
+                    Notify($"Saved {parts.Count} part(s) as the {range} Range build for {name}. Build Best will use them.");
+                },
+                range =>
+                {
+                    var build = store.ActiveFor(weaponId, range);
+                    if (build != null)
+                    {
+                        store.Delete(build.Id);
+                        Notify($"Forgot the saved {range} Range build for {name}.");
+                    }
+                });
+            menu.Show(Input.mousePosition);
+            if (above != null)
+            {
+                RangeMenu.MoveAbove(ItemUiContext.Instance, above);
+            }
         }
 
         public static void Notify(string message)

@@ -6,7 +6,7 @@
     <AssemblyName>SuperBuild</AssemblyName>
     <RootNamespace>SuperBuild.Plugin</RootNamespace>
     <!-- Keep in step with the version in Plugin.cs. package.ps1 names the zip after this. -->
-    <Version>1.0.1</Version>
+    <Version>1.1.0</Version>
     <!-- The game's own assemblies cannot be downloaded, so the plugin compiles against an SPT install.
          Override with: dotnet build -p:SptPath="C:\Games\SPT" -->
     <SptPath Condition="'$(SptPath)' == ''">E:\SPT</SptPath>

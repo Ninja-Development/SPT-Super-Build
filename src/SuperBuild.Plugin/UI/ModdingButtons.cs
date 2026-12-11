@@ -61,7 +61,9 @@ namespace SuperBuild.Plugin.UI
             DefaultUIButton? buildBest = null;
             buildBest = Make(back, "Build Best", 1, laidOut, () => StartCoroutine(NextFrame(() =>
                 Actions.ChooseRange(_screen, CurrentItem, buildBest != null ? (RectTransform)buildBest.transform : null))));
-            Make(back, "Save Build", 2, laidOut, () => Actions.SaveBuild(CurrentItem));
+            DefaultUIButton? save = null;
+            save = Make(back, "Save Build", 2, laidOut, () => StartCoroutine(NextFrame(() =>
+                Actions.SaveBuild(CurrentItem, save != null ? (RectTransform)save.transform : null))));
         }
 
         /// <summary>

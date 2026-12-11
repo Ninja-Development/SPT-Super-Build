@@ -75,16 +75,16 @@ namespace SuperBuild.Plugin.UI
         /// Moves the open menu so its bottom left corner sits on the top left corner of <paramref name="target"/>,
         /// then lets the game nudge it back on screen if it pokes out.
         /// </summary>
-        public void MoveAbove(RectTransform target)
+        public static void MoveAbove(ItemUiContext ui, RectTransform target)
         {
-            var menu = (RectTransform)_ui.ContextMenu.transform;
+            var menu = (RectTransform)ui.ContextMenu.transform;
             LayoutRebuilder.ForceRebuildLayoutImmediate(menu);
             var menuCorners = new Vector3[4];
             var targetCorners = new Vector3[4];
             menu.GetWorldCorners(menuCorners);     // 0 bottom left, 1 top left, 2 top right, 3 bottom right
             target.GetWorldCorners(targetCorners);
             menu.position += targetCorners[1] - menuCorners[0];
-            _ui.ContextMenu.CorrectPosition();
+            ui.ContextMenu.CorrectPosition();
         }
 
         /// <summary>The sub-menu: Loud or Silenced.</summary>

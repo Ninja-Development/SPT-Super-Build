@@ -118,7 +118,8 @@ will load.
 - **Laser colours:** the game's data doesn't record a laser's colour, so the list of red lasers is hand-made.
   Steiner DBAL-PL, SureFire X400 Ultra, Zenit Klesch-2P, Glock GTL 21, L3Harris LA-5B/PEQ and AN/PEQ-15,
   Zenit Perst-3, Wilcox RAPTAR ES and the DLP Tactical TT count as red.
-- **Save Build** is coming in a future update. The button is there, but saving your own builds isn't available yet.
+- **Save Build** remembers the parts on a weapon for Close, Mid or Long range, and **Build Best** then uses them.
+  To go back to automatic builds, click **Save Build**, hover the saved range and click **Forget Saved Build**.
 
 ## Troubleshooting
 

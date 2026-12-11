@@ -11,7 +11,7 @@ namespace SuperBuild.Plugin
     /// Entry point loaded by the game. Adds Build Best and Save Build to the weapon modding screens, and
     /// Buy Ammo to a weapon's right-click menu.
     /// </summary>
-    [BepInPlugin("com.superbuild.weaponbuilder", "Super Build", "1.0.1")]
+    [BepInPlugin("com.superbuild.weaponbuilder", "Super Build", "1.1.0")]
     [BepInDependency("com.SPT.core", BepInDependency.DependencyFlags.HardDependency)]
     public class SuperBuildPlugin : BaseUnityPlugin
     {

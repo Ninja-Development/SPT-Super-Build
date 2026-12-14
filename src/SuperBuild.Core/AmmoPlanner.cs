@@ -35,7 +35,9 @@ namespace SuperBuild.Core
         /// <summary>The most effective against armour.</summary>
         Best,
         /// <summary>The cheapest with at least half the penetration of the best.</summary>
-        Balanced
+        Balanced,
+        /// <summary>The BOSS round, if the weapon can fire one. The other choices never pick BOSS rounds.</summary>
+        Boss
     }
 
     public sealed class AmmoOptions
@@ -81,7 +83,8 @@ namespace SuperBuild.Core
     /// <summary>
     /// Chooses one type of round for a weapon and where to get it. A type that can supply every round wanted
     /// is always preferred over one that cannot. Subsonic types are skipped unless no other type can do as
-    /// well on that count. Types are never mixed.
+    /// well on that count. Types are never mixed. BOSS rounds are only ever picked by <see cref="AmmoChoice.Boss"/>;
+    /// Best and Budget choose from the rest.
     /// </summary>
     public static class AmmoPlanner
     {
@@ -107,7 +110,12 @@ namespace SuperBuild.Core
             int wanted = options.Rounds ?? checked(magazineCapacity * (1 + options.SpareMagazines));
             var offersById = offers.Where(o => o.Quantity > 0).ToLookup(o => o.PartId);
 
-            var plans = compatible
+            bool wantBoss = choice == AmmoChoice.Boss;
+            var kind = compatible.Where(a => BossAmmo.IsBoss(a.Id) == wantBoss).ToList();
+            if (wantBoss && kind.Count == 0)
+                return new AmmoPlan { RoundsWanted = wanted, FailureReason = "No BOSS round fits this weapon." };
+
+            var plans = kind
                 // Training and airsoft rounds do next to no damage.
                 .Where(a => a.Damage > 1)
                 .Select(a => Fill(a, wanted, offersById[a.Id], options.Money))
@@ -118,7 +126,9 @@ namespace SuperBuild.Core
                 return new AmmoPlan
                 {
                     RoundsWanted = wanted,
-                    FailureReason = "No suitable ammunition can be obtained or afforded."
+                    FailureReason = wantBoss
+                        ? "No BOSS round for this weapon can be obtained or afforded."
+                        : "No suitable ammunition can be obtained or afforded."
                 };
 
             // First, whether every round can be supplied; within that, faster-than-sound types come first.
@@ -136,7 +146,7 @@ namespace SuperBuild.Core
                 .ThenByDescending(p => p.Ammo!.Damage)
                 .ThenBy(p => p.TotalCost)
                 .First();
-            if (choice == AmmoChoice.Best) return best;
+            if (choice != AmmoChoice.Balanced) return best;
 
             return pool
                 .Where(p => p.Ammo!.Penetration * 2 >= best.Ammo!.Penetration)

@@ -60,14 +60,30 @@ Open a weapon in the **Modding** screen and click **Build Best**. A menu opens w
 
 ---
 
+## BOSS ammo
+
+A new round that beats everything else in its caliber. For each caliber, Super Build copies the best round in the
+game (the one with the most penetration) and gives the copy:
+
+| Stat | BOSS |
+|---|---|
+| Damage | 2 times the best round |
+| Penetration | 1.5 times the best round |
+| Price | 2 times the best round |
+
+There is a BOSS round for every rifle, pistol and shotgun caliber (BOSS 5.45x39, BOSS 7.62x39, BOSS 9x19,
+BOSS 12/70 and so on). Each one is sold on the flea market in large amounts, about 7,000 rounds at a time.
+The numbers are worked out when the server starts, so they stay right if the game's ammo changes.
+
 ## Buy Ammo
 
 Right-click any weapon in your stash or equipment. Just below **Inspect** you'll find:
 
 | Option | What you get |
 |---|---|
-| **Buy Ammo: Best** | The round with the highest armour penetration you can buy. Ties go to the round that damages armour faster |
-| **Buy Ammo: Budget** | The cheapest round with at least half the penetration of the best one |
+| **Buy Ammo: BOSS** | The BOSS round for your weapon, if it can fire one. Says so if it can't |
+| **Buy Ammo: Best** | The round with the highest armour penetration you can buy, not counting BOSS. Ties go to the round that damages armour faster |
+| **Buy Ammo: Budget** | The cheapest round (not BOSS) with at least half the penetration of the best one |
 
 Pick one and a slider opens for how many rounds to buy. The slider:
 
@@ -97,7 +113,7 @@ Good to know:
    BepInEx\plugins\SuperBuild\SuperBuild.dll
    BepInEx\plugins\SuperBuild\SuperBuild.Core.dll
    ```
-3. Start the game. Build Best is on the weapon Modding screen, and Buy Ammo is on a weapon's right-click menu.
+3. Start the server, then the game. Build Best is on the weapon Modding screen, and Buy Ammo is on a weapon's right-click menu.
 
 To uninstall, delete the `BepInEx\plugins\SuperBuild` folder.
 

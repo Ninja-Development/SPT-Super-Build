@@ -194,4 +194,64 @@ public class AmmoPlannerTests
 
         Assert.False(Plan(AmmoChoice.Best, capacity: 0).Success);
     }
+
+    private static readonly string Boss = BossAmmo.IdFor("Caliber762x39");
+
+    [Fact]
+    public void BestAndBudgetNeverPickBossAmmo()
+    {
+        Add("bp", 47, 400, damage: 58);
+        Add(Boss, 71, 800, damage: 116);
+
+        Assert.Equal("bp", Plan(AmmoChoice.Best).Ammo!.Id);
+        Assert.Equal("bp", Plan(AmmoChoice.Balanced).Ammo!.Id);
+    }
+
+    [Fact]
+    public void BossChoicePicksBossAmmo()
+    {
+        Add("bp", 47, 400, damage: 58);
+        Add(Boss, 71, 800, damage: 116);
+
+        var plan = Plan(AmmoChoice.Boss);
+
+        Assert.True(plan.Success);
+        Assert.Equal(Boss, plan.Ammo!.Id);
+        Assert.Equal(90, plan.Rounds);
+        Assert.Equal(90 * 800, plan.TotalCost);
+    }
+
+    [Fact]
+    public void BossChoiceFailsClearlyWhenTheWeaponTakesNoBossRound()
+    {
+        Add("bp", 47, 400);
+
+        var plan = Plan(AmmoChoice.Boss);
+
+        Assert.False(plan.Success);
+        Assert.Equal("No BOSS round fits this weapon.", plan.FailureReason);
+    }
+
+    [Fact]
+    public void BossChoiceFailsClearlyWhenNoBossRoundIsOnSale()
+    {
+        Add("bp", 47, 400);
+        Add(Boss, 71, price: null);
+
+        var plan = Plan(AmmoChoice.Boss);
+
+        Assert.False(plan.Success);
+        Assert.Equal("No BOSS round for this weapon can be obtained or afforded.", plan.FailureReason);
+    }
+
+    [Fact]
+    public void BestIgnoresBossAmmoEvenWhenItIsTheOnlyRoundOnSale()
+    {
+        Add("bp", 47, price: null);
+        Add(Boss, 71, 800);
+
+        var plan = Plan(AmmoChoice.Best);
+
+        Assert.False(plan.Success);
+    }
 }

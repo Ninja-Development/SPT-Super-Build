@@ -6,3 +6,7 @@ items.json
 handbook.json
 saved-builds.json
 dist/
+
+# Python caches from the asset scripts
+__pycache__/
+*.pyc

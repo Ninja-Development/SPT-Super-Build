@@ -18,7 +18,7 @@ using Weapon = EFT.InventoryLogic.Weapon;
 namespace SuperBuild.Plugin.Game
 {
     /// <summary>
-    /// Buy Ammo: picks the Best or Budget round for the weapon, asks how many rounds to buy with a slider, then
+    /// Buy Ammo: picks the BOSS, Best or Budget round for the weapon, asks how many rounds to buy with a slider, then
     /// buys them for roubles from traders and the flea market, cheapest first.
     /// </summary>
     /// <remarks>
@@ -228,7 +228,8 @@ namespace SuperBuild.Plugin.Game
             _buying = true;
             try
             {
-                var plan = Plan(AmmoChoice.Best, rounds, new[] { ammo });
+                // Only this one round is on the table, so the choice just has to allow it: BOSS rounds need the BOSS choice.
+                var plan = Plan(BossAmmo.IsBoss(ammo.Id) ? AmmoChoice.Boss : AmmoChoice.Best, rounds, new[] { ammo });
                 if (!plan.Success)
                 {
                     Actions.Warn($"Buy Ammo: {plan.FailureReason}");

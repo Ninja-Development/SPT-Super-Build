@@ -17,11 +17,12 @@ namespace SuperBuild.Plugin.Patches
     /// </summary>
     internal static class BuyAmmoEntry
     {
+        public const string BossKey = "Buy Ammo: BOSS";
         public const string BestKey = "Buy Ammo: Best";
         public const string BudgetKey = "Buy Ammo: Budget";
 
         /// <summary>In the order they appear, right under Inspect.</summary>
-        public static readonly string[] Keys = { BestKey, BudgetKey };
+        public static readonly string[] Keys = { BossKey, BestKey, BudgetKey };
 
         /// <summary>Adds the entries if this is a weapon menu for the player's own items. True if added now.</summary>
         public static bool TryAdd(ContextInteractions<EItemInfoButton>? menu, ItemContext? itemContext)
@@ -34,6 +35,8 @@ namespace SuperBuild.Plugin.Patches
             {
                 return false;
             }
+            menu._dynamicInteractions[BossKey] = new DynamicContextInteraction("superbuild_ammo_boss", BossKey,
+                () => AmmoBuyer.Start(weapon, AmmoChoice.Boss));
             menu._dynamicInteractions[BestKey] = new DynamicContextInteraction("superbuild_ammo_best", BestKey,
                 () => AmmoBuyer.Start(weapon, AmmoChoice.Best));
             menu._dynamicInteractions[BudgetKey] = new DynamicContextInteraction("superbuild_ammo_budget", BudgetKey,

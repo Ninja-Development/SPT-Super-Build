@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>SuperBuild.Server</RootNamespace>
+    <AssemblyName>SuperBuild.Server</AssemblyName>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <OutputType>Library</OutputType>
+    <!-- Keep in step with the plugin version. package.ps1 names the zip after the plugin's version. -->
+    <Version>1.1.0</Version>
+    <!-- Plain output folder, so package.ps1 can copy it as it is. -->
+    <OutputPath>bin\$(Configuration)\</OutputPath>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- The server part compiles against the server's public NuGet packages, so it builds without SPT installed.
+         Keep the version in step with SptVersion in ModMetadata.cs. -->
+    <PackageReference Include="SPTushonka.Common" Version="4.1.6" />
+    <PackageReference Include="SPTushonka.DI" Version="4.1.6" />
+    <PackageReference Include="SPTushonka.Server.Core" Version="4.1.6" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Only the BOSS rules, not the whole Core project, so no extra DLLs are shipped with the server mod. -->
+    <Compile Include="..\SuperBuild.Core\BossAmmo.cs" Link="BossAmmo.cs" />
+  </ItemGroup>
+
+  <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+    <DebugType>None</DebugType>
+    <DebugSymbols>false</DebugSymbols>
+    <GenerateDependencyFile>false</GenerateDependencyFile>
+    <StaticWebAssetsEnabled>false</StaticWebAssetsEnabled>
+  </PropertyGroup>
+</Project>

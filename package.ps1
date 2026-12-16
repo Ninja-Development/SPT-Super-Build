@@ -42,6 +42,10 @@ New-Item -ItemType Directory -Force -Path $plugin | Out-Null
 foreach ($dll in 'SuperBuild.dll', 'SuperBuild.Core.dll') {
     Copy-Item -LiteralPath (Join-Path $output $dll) -Destination $plugin
 }
+# The BOSS round icons. The plugin finds each one by caliber name (BossAmmo.SlugFor).
+$icons = Join-Path $plugin 'icons'
+New-Item -ItemType Directory -Force -Path $icons | Out-Null
+Copy-Item -Path (Join-Path $root 'assets\boss\boss-*.png') -Destination $icons
 
 New-Item -ItemType Directory -Force -Path $serverFolder | Out-Null
 Copy-Item -LiteralPath (Join-Path $serverOutput 'SuperBuild.Server.dll') -Destination $serverFolder
@@ -74,7 +78,7 @@ if ($SptPath) {
     }
     $target = Join-Path $SptPath 'BepInEx\plugins\SuperBuild'
     New-Item -ItemType Directory -Force -Path $target | Out-Null
-    Copy-Item -Path (Join-Path $plugin '*') -Destination $target -Force
+    Copy-Item -Path (Join-Path $plugin '*') -Destination $target -Recurse -Force
     Write-Host "Installed to $target"
 
     $serverTarget = Join-Path $SptPath 'SPT_Runtime\user\mods\NinjaDevelopment-SuperBuild'

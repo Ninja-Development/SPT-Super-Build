@@ -2,7 +2,8 @@
 
 **One click to the best weapon build for the way you fight.** Super Build picks the best parts for your weapon
 for close, mid or long range. It buys any you don't own with roubles from traders and the flea market, then fits
-them. It also adds one-click ammo buying to every weapon's right-click menu.
+them. It also adds one-click ammo buying to every weapon's right-click menu, and BOSS ammo: a new top round for
+every caliber.
 
 ---
 
@@ -71,9 +72,13 @@ game (the one with the most penetration) and gives the copy:
 | Penetration | 1.5 times the best round |
 | Price | 2 times the best round |
 
-There is a BOSS round for every rifle, pistol and shotgun caliber (BOSS 5.45x39, BOSS 7.62x39, BOSS 9x19,
-BOSS 12/70 and so on). Each one is sold on the flea market in large amounts, about 7,000 rounds at a time.
-The numbers are worked out when the server starts, so they stay right if the game's ammo changes.
+There is a BOSS round for every rifle, pistol, shotgun and launcher caliber (BOSS 5.45x39, BOSS 7.62x39,
+BOSS 9x19, BOSS 12/70, BOSS .50 BMG and so on). Grenade fragments, flares and the toy gun's round don't get one.
+
+- **It fits wherever the normal rounds fit:** every magazine, chamber and drum that takes the caliber.
+- **It has its own purple icon** in a violet slot, so it's easy to spot in your stash.
+- **It's always on the flea market,** in roubles, about 7,000 rounds per caliber, topped up every minute.
+- **The numbers are worked out when the server starts,** so they stay right if the game's ammo changes.
 
 ## Buy Ammo
 
@@ -102,8 +107,9 @@ Good to know:
 
 ## Requirements
 
-- SPT 4.1.x (tested on SPT 4.1.6)
+- SPT 4.1.6
 - No other mods required
+- The mod has a game part and a server part. Both are in the zip and both are needed.
 
 ## Installation
 
@@ -112,10 +118,14 @@ Good to know:
    ```
    BepInEx\plugins\SuperBuild\SuperBuild.dll
    BepInEx\plugins\SuperBuild\SuperBuild.Core.dll
+   BepInEx\plugins\SuperBuild\icons\   (the BOSS ammo icons)
+   SPT_Runtime\user\mods\NinjaDevelopment-SuperBuild\SuperBuild.Server.dll
    ```
-3. Start the server, then the game. Build Best is on the weapon Modding screen, and Buy Ammo is on a weapon's right-click menu.
+3. Start the server, then the game. The server window says how many BOSS rounds were created. Build Best is on
+   the weapon Modding screen, and Buy Ammo is on a weapon's right-click menu.
 
-To uninstall, delete the `BepInEx\plugins\SuperBuild` folder.
+To uninstall, delete the `BepInEx\plugins\SuperBuild` and `SPT_Runtime\user\mods\NinjaDevelopment-SuperBuild`
+folders. Sell or drop your BOSS rounds first: an item that no longer exists can damage your profile.
 
 **Updating from SuperCraft** (this mod's old name): delete `BepInEx\plugins\SuperCraft` first, or both versions
 will load.

@@ -52,6 +52,10 @@ ROUNDS = [
     ("1270",    "12/70",      "shell",    70.0, 20.5, 20.5, 20.5, 70.0),
     ("2070",    "20/70",      "shell",    70.0, 18.5, 18.5, 18.5, 70.0),
     ("23x75",    "23x75",      "shell",    75.0, 26.0, 26.0, 26.0, 75.0),
+    ("127x108",  "12.7x108",   "bottle",  108.0, 21.8, 21.8, 13.0, 147.0, 0.12),
+    ("50ae",     ".50 AE",     "straight", 32.6, 13.9, 13.4, 12.7, 40.0),
+    ("50bmg",    ".50 BMG",    "bottle",   99.0, 20.4, 20.4, 13.0, 138.0, 0.12),
+    ("40x46",    "40x46",      "shell",    46.0, 40.0, 43.0, 40.0, 80.0),
 ]
 LONGEST = 93.5
 
@@ -154,7 +158,7 @@ def icon(spec):
     name, label, kind, cl, bd, rd, pd, oal, *rest = spec
     shoulder = rest[0] if rest else 0.14
     # Smaller rounds are drawn smaller, so the icons keep the real pecking order of sizes.
-    length_px = 760 * (0.42 + 0.58 * oal / LONGEST)
+    length_px = 760 * (0.42 + 0.58 * min(1.0, oal / LONGEST))  # longer rounds are fitted to the icon anyway
     sprite = cartridge(kind, cl, bd, rd, pd, oal, shoulder, length_px)
     sprite = glow(sprite.rotate(45, resample=Image.BICUBIC, expand=True), 14, 0.85)
 

@@ -39,6 +39,8 @@ namespace SuperBuild.Plugin
             Enable(new ItemContextMenuPatch());
             Enable(new ShowContextMenuPatch());
             Enable(new BuyAmmoPositionPatch());
+            Enable(new BossItemIconPatch());
+            Enable(new BossItemSpritePatch());
 
             Logger.LogInfo($"SuperBuild loaded with {Store?.All.Count ?? 0} saved build(s).");
         }

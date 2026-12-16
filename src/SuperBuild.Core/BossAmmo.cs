@@ -85,12 +85,18 @@ namespace SuperBuild.Core
             ["Caliber12g"] = "12/70",
             ["Caliber20g"] = "20/70",
             ["Caliber23x75"] = "23x75",
+            ["Caliber127x108"] = "12.7x108",
+            ["Caliber127x33"] = ".50 AE",
+            ["Caliber40x46"] = "40x46",
+            ["Caliber127x99"] = ".50 BMG",
         };
 
         /// <summary>What players see after "BOSS". A caliber not in the list above shows the game's own name.</summary>
+        /// <remarks>The server's data says "Caliber762x39", the game client says "762x39"; both give the same label.</remarks>
         public static string LabelFor(string caliber)
         {
             if (Labels.TryGetValue(caliber, out var label)) return label;
+            if (Labels.TryGetValue("Caliber" + caliber, out label)) return label;
             return caliber.StartsWith("Caliber", StringComparison.Ordinal) && caliber.Length > 7
                 ? caliber.Substring(7)
                 : caliber;
@@ -111,6 +117,15 @@ namespace SuperBuild.Core
         public static bool IsBossType(string? ammoType) =>
             string.Equals(ammoType, "bullet", StringComparison.OrdinalIgnoreCase) ||
             string.Equals(ammoType, "buckshot", StringComparison.OrdinalIgnoreCase);
+
+        /// <summary>
+        /// Whether a round can be the model for a BOSS round. The game files grenade fragments ("shrapnel_...") as
+        /// 9x18 bullets, and flares and the toy round have no penetration, so all of those are left out.
+        /// </summary>
+        public static bool IsRealRound(string? itemName, string? ammoType, int penetration) =>
+            IsBossType(ammoType) &&
+            penetration > 0 &&
+            !(itemName ?? "").StartsWith("shrapnel", StringComparison.OrdinalIgnoreCase);
 
         /// <summary>
         /// The best round of a caliber: most penetration, then most damage, then the higher price. Null if there

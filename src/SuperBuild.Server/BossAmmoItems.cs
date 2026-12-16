@@ -1,6 +1,7 @@
 using SPTarkov.Common.Models.Logging;
 using SPTarkov.DI.Annotations;
 using SPTarkov.Server.Core.DI;
+using SPTarkov.Server.Core.Models.Common;
 using SPTarkov.Server.Core.Models.Eft.Common.Tables;
 using SPTarkov.Server.Core.Models.Spt.Mod;
 using SPTarkov.Server.Core.Models.Spt.Tables;
@@ -23,21 +24,29 @@ public class BossAmmoItems(
     public Task OnLoadAsync(CancellationToken cancellationToken)
     {
         // Real rounds only: never one of our own, and only types that are fired from a gun.
+        // A round keeps its caliber in "Caliber"; "ammoCaliber" is the weapon's field and is empty on rounds.
         var rounds = templates.Items.Values
-            .Where(i => i.Properties?.AmmoCaliber != null &&
+            .Where(i => i.Properties?.Caliber != null &&
                         i.Properties.Damage != null && i.Properties.PenetrationPower != null &&
-                        BossAmmo.IsBossType(i.Properties.AmmoType) &&
+                        BossAmmo.IsRealRound(i.Name, i.Properties.AmmoType, i.Properties.PenetrationPower.Value) &&
                         !BossAmmo.IsBoss(i.Id.ToString()))
             .ToList();
 
         int created = 0;
-        foreach (var byCaliber in rounds.GroupBy(i => i.Properties!.AmmoCaliber!).OrderBy(g => g.Key))
+        // Which BOSS round goes with each normal round, so magazines and guns can be taught to take it.
+        var bossFor = new Dictionary<MongoId, MongoId>();
+        foreach (var byCaliber in rounds.GroupBy(i => i.Properties!.Caliber!).OrderBy(g => g.Key))
         {
             try
             {
                 if (Create(byCaliber.Key, byCaliber.ToList()))
                 {
                     created++;
+                    var bossId = new MongoId(BossAmmo.IdFor(byCaliber.Key));
+                    foreach (var round in byCaliber)
+                    {
+                        bossFor[round.Id] = bossId;
+                    }
                 }
             }
             catch (Exception e)
@@ -47,7 +56,51 @@ public class BossAmmoItems(
             }
         }
         logger.Info($"Super Build: {created} BOSS round(s) created.");
+
+        try
+        {
+            logger.Info($"Super Build: BOSS rounds added to {AllowEverywhere(bossFor)} magazine, chamber and slot list(s).");
+        }
+        catch (Exception e)
+        {
+            logger.Error($"Super Build: could not let magazines and guns take BOSS rounds: {e}");
+        }
         return Task.CompletedTask;
+    }
+
+    /// <summary>
+    /// A copied item is not in any magazine's or gun's list of rounds it accepts, so nothing could be loaded with it.
+    /// Wherever a list takes a round of some caliber, the BOSS round of that caliber is added to it.
+    /// </summary>
+    private int AllowEverywhere(Dictionary<MongoId, MongoId> bossFor)
+    {
+        int changed = 0;
+        foreach (var item in templates.Items.Values)
+        {
+            var props = item.Properties;
+            if (props == null || BossAmmo.IsBoss(item.Id.ToString()))
+            {
+                continue;
+            }
+            foreach (var slot in (props.Chambers ?? []).Concat(props.Cartridges ?? []).Concat(props.Slots ?? []))
+            {
+                foreach (var filter in slot.Properties?.Filters ?? [])
+                {
+                    if (filter.Filter == null)
+                    {
+                        continue;
+                    }
+                    var add = filter.Filter.Where(bossFor.ContainsKey).Select(id => bossFor[id]).ToList();
+                    int before = filter.Filter.Count;
+                    filter.Filter.UnionWith(add);
+                    if (filter.Filter.Count > before)
+                    {
+                        changed++;
+                    }
+                }
+            }
+        }
+        return changed;
     }
 
     private bool Create(string caliber, List<TemplateItem> rounds)
@@ -90,7 +143,10 @@ public class BossAmmoItems(
             {
                 Damage = boss.Damage,
                 PenetrationPower = boss.Penetration,
-                BackgroundColor = "violet"
+                BackgroundColor = "violet",
+                // Some source rounds (12.7x108, .50 BMG) start unidentified; a BOSS round must be known straight away,
+                // or it can't be seen or bought until it has been examined.
+                ExaminedByDefault = true
             }
         });
 

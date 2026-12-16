@@ -32,10 +32,9 @@ It uses roubles, from traders and the flea market, and you choose how many round
 round in the game (the one with the most penetration), then gives it **double the damage**, **50% more
 penetration** and **double the price**. It is sold on the flea market in large amounts, so you can buy a lot at once.
 The numbers are worked out when the server starts, so they stay right if the game's ammo changes.
-BOSS rounds are the same size and shape as the round they copy, in a violet slot. Their own purple icons are drawn
-(see `assets\boss`) but are not shown in the game yet.
+BOSS rounds are the same size as the round they copy, with their own purple icon in a violet slot.
 There is a BOSS round for every caliber of rifle, pistol and shotgun ammo in the game (BOSS 5.45x39, BOSS 7.62x39,
-BOSS 9x19, BOSS 12/70 and so on). Grenades and flares do not get one.
+BOSS 9x19, BOSS 12/70 and so on). Grenades, flares and the toy gun's round do not get one.
 
 **Save Build** remembers the parts on a weapon for Close, Mid or Long range. From then on, **Build Best** for that
 range uses your parts on every copy of that weapon. If you can't get one of them, it picks a replacement and tells

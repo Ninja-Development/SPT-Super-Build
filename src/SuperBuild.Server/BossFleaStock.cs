@@ -4,6 +4,7 @@ using SPTarkov.Server.Core.DI;
 using SPTarkov.Server.Core.Generators.Ragfair;
 using SPTarkov.Server.Core.Models.Common;
 using SPTarkov.Server.Core.Models.Eft.Common.Tables;
+using SPTarkov.Server.Core.Models.Eft.Ragfair;
 using SPTarkov.Server.Core.Models.Enums;
 using SPTarkov.Server.Core.Models.Spt.Ragfair;
 using SPTarkov.Server.Core.Services.Ragfair;
@@ -33,8 +34,12 @@ public class BossFleaStock(
 
     private const int CheckEverySeconds = 60;
 
-    // Prapor sells ammo and is always on the flea market. The price is in roubles.
-    private const string Seller = "54cb50c76803fa8b248b4571";
+    // The offers are posted as made-up players, like the game's own random offers. A trader offer is no good:
+    // the server fills it from that trader's shop stock, which has no BOSS rounds, so the sale would fail.
+    // A player offer is filled from the items in the offer itself.
+
+    /// <summary>The offers this mod posted. Only these count, so the game's own random offers can't crowd ours out.</summary>
+    private readonly HashSet<MongoId> _ours = new();
 
     private DateTime _lastCheck = DateTime.MinValue;
     private bool _loggedFailure;
@@ -49,6 +54,8 @@ public class BossFleaStock(
 
         try
         {
+            // Forget offers the server has dropped, so the list doesn't grow forever.
+            _ours.RemoveWhere(id => !offers.DoesOfferExist(id));
             foreach (var boss in BossRegistry.Created)
             {
                 TopUp(boss.Key, boss.Value);
@@ -68,13 +75,17 @@ public class BossFleaStock(
 
     private void TopUp(string itemId, BossRegistry.Entry boss)
     {
-        int missing = TargetOffers - (offers.GetOffersOfType(new MongoId(itemId))?.Count() ?? 0);
+        // Offers that were sold out, expired or removed no longer count.
+        long now = timeUtil.GetTimeStamp();
+        int live = (offers.GetOffersOfType(new MongoId(itemId)) ?? Enumerable.Empty<RagfairOffer>())
+            .Count(o => _ours.Contains(o.Id) && o.Quantity > 0 && (o.EndTime ?? long.MaxValue) > now);
+        int missing = TargetOffers - live;
         for (int i = 0; i < missing; i++)
         {
             int rounds = random.GetInt(MinRounds, MaxRounds);
-            offerGenerator.CreateAndAddFleaOffer(new CreateFleaOfferDetails
+            var offer = offerGenerator.CreateAndAddFleaOffer(new CreateFleaOfferDetails
             {
-                UserId = new MongoId(Seller),
+                UserId = new MongoId(), // a made-up seller, as the game does for its own random offers
                 Time = timeUtil.GetTimeStamp(),
                 Items =
                 [
@@ -90,9 +101,13 @@ public class BossFleaStock(
                 BarterScheme = [new BarterScheme { Template = Money.ROUBLES, Count = boss.Price }],
                 LoyalLevel = 1,
                 Quantity = rounds,
-                Creator = OfferCreator.Trader,
+                Creator = OfferCreator.FakePlayer,
                 SellInOnePiece = false
             });
+            if (offer != null)
+            {
+                _ours.Add(offer.Id);
+            }
         }
 
         if (missing > 0)

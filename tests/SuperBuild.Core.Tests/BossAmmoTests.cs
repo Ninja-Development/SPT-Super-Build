@@ -97,4 +97,25 @@ public class BossAmmoTests
     [InlineData(null, false)]
     public void OnlyBulletsAndBuckshotGetABossRound(string? type, bool expected) =>
         Assert.Equal(expected, BossAmmo.IsBossType(type));
+
+    [Theory]
+    [InlineData("patron_9x18pm_PBM", "bullet", 28, true)]
+    [InlineData("patron_40x46_m576", "buckshot", 5, true)]
+    [InlineData("shrapnel_F1", "bullet", 101, false)]       // grenade fragment, filed as 9x18
+    [InlineData("patron_rsp_green", "bullet", 0, false)]    // flare
+    [InlineData("patron_20x1mm", "bullet", 0, false)]       // toy round
+    [InlineData("patron_40x46_m433", "grenade", 30, false)]
+    public void OnlyRealRoundsAreModelsForBoss(string name, string type, int pen, bool expected) =>
+        Assert.Equal(expected, BossAmmo.IsRealRound(name, type, pen));
+
+    [Theory]
+    [InlineData("Caliber86x70", "338lm")]
+    [InlineData("86x70", "338lm")]          // how the game client names it
+    [InlineData("762x39", "762x39")]
+    [InlineData("1143x23ACP", "45acp")]
+    [InlineData("12g", "1270")]
+    [InlineData("127x108", "127x108")]
+    [InlineData("127x99", "50bmg")]
+    public void ClientAndServerCaliberNamesGiveTheSameIconName(string caliber, string slug) =>
+        Assert.Equal(slug, BossAmmo.SlugFor(caliber));
 }
